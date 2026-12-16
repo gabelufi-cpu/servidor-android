@@ -1,4 +1,4 @@
-# 📱 Servidor Caseiro Android (n8n + NAS + SSH) — Sem Root
+# 📱 Servidor Caseiro Android (n8n + NAS + SSH) — Sem Root v0.1
 
 Guia completo para transformar um smartphone Android (testado no **ASUS ROG Phone 5s — 8GB RAM / 128GB**) em um servidor doméstico 24/7 de baixo consumo energético, rodando **n8n** para automações e **File Browser** como nuvem local (NAS), sem necessidade de root.
 
