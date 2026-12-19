@@ -1,5 +1,6 @@
 import React from 'react';
 import type { EmotionalStateValues } from '../types';
+import { useI18n } from '../i18n';
 
 interface EmotionCoresProps {
   emotionalState: EmotionalStateValues;
@@ -41,6 +42,7 @@ const EmotionMeter: React.FC<{ label: string; value: number; isSpecial?: boolean
 };
 
 const EmotionCores: React.FC<EmotionCoresProps> = ({ emotionalState }) => {
+  const { t } = useI18n();
   return (
     <div className="space-y-4 border-t border-amber-500/30 pt-4 mt-4">
       
@@ -53,11 +55,11 @@ const EmotionCores: React.FC<EmotionCoresProps> = ({ emotionalState }) => {
         <EmotionMeter label="Sinirlilik" value={emotionalState.annoyance} />
         <EmotionMeter label="Samimiyet" value={emotionalState.warmth} />
         <EmotionMeter label="Merak" value={emotionalState.curiosity} />
-        <EmotionMeter label="Hüzün" value={emotionalState.melancholy} />
-        <EmotionMeter label="Özgüven" value={emotionalState.confidence} />
-        <EmotionMeter label="Endişe" value={emotionalState.anxiety} />
-        <EmotionMeter label="Alaycılık" value={emotionalState.sarcasm} />
-        <EmotionMeter label="Güven" value={emotionalState.trust} />
+        <EmotionMeter label={t('emo.melancholy')} value={emotionalState.melancholy} />
+        <EmotionMeter label={t('emo.confidence')} value={emotionalState.confidence} />
+        <EmotionMeter label={t('emo.anxiety')} value={emotionalState.anxiety} />
+        <EmotionMeter label={t('emo.sarcasm')} value={emotionalState.sarcasm} />
+        <EmotionMeter label={t('emo.trust')} value={emotionalState.trust} />
       </div>
     </div>
   );

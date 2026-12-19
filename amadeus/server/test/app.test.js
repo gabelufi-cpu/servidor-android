@@ -379,7 +379,7 @@ test('ai/complete rejeita mensagens inválidas e prompts grandes demais', async 
 
     const tooBig = await call(base, 'POST', '/api/ai/complete', {
       cookie,
-      body: { system: 'x'.repeat(21000), messages: [{ role: 'user', content: 'oi' }] },
+      body: { system: 'x'.repeat(41000), messages: [{ role: 'user', content: 'oi' }] },
     });
     assert.equal(tooBig.status, 400);
     assert.equal(tooBig.json.error, 'Instruções grandes demais');
@@ -415,6 +415,68 @@ test('ai/complete limita chamadas por usuário por minuto', async () => {
     assert.equal((await call(base, 'POST', '/api/ai/complete', { cookie, body })).status, 200);
     const blocked = await call(base, 'POST', '/api/ai/complete', { cookie, body });
     assert.equal(blocked.status, 429);
+  } finally {
+    server.close();
+  }
+});
+
+test('ai/complete envia imagem junto com a última mensagem do usuário', async () => {
+  const claude = fakeClaude('Vejo uma foto.');
+  const { server, base } = await startAiServer(claude.fetchImpl);
+  try {
+    const cookie = await registerAndLogin(base);
+    await call(base, 'PUT', '/api/settings/anthropic-key', { cookie, body: { key: KEY } });
+    const res = await call(base, 'POST', '/api/ai/complete', {
+      cookie,
+      body: {
+        system: 'x',
+        messages: [{ role: 'user', content: 'O que é isso?' }],
+        image: { mimeType: 'image/png', data: 'aGVsbG8=' },
+      },
+    });
+    assert.equal(res.status, 200);
+    const content = claude.calls[0].body.messages.at(-1).content;
+    assert.equal(content[0].type, 'image');
+    assert.equal(content[0].source.media_type, 'image/png');
+    assert.equal(content[1].text, 'O que é isso?');
+  } finally {
+    server.close();
+  }
+});
+
+test('ai/complete rejeita tipo de imagem não permitido', async () => {
+  const { server, base } = await startAiServer(fakeClaude().fetchImpl);
+  try {
+    const cookie = await registerAndLogin(base);
+    await call(base, 'PUT', '/api/settings/anthropic-key', { cookie, body: { key: KEY } });
+    const res = await call(base, 'POST', '/api/ai/complete', {
+      cookie,
+      body: {
+        system: 'x',
+        messages: [{ role: 'user', content: 'oi' }],
+        image: { mimeType: 'application/pdf', data: 'aGVsbG8=' },
+      },
+    });
+    assert.equal(res.status, 400);
+  } finally {
+    server.close();
+  }
+});
+
+test('tier main usa o modelo de resposta; os demais usam o modelo interno', async () => {
+  const claude = fakeClaude('ok');
+  const { server, base } = await startAiServer(claude.fetchImpl, {
+    model: 'modelo-principal',
+    aiModel: 'modelo-interno',
+  });
+  try {
+    const cookie = await registerAndLogin(base);
+    await call(base, 'PUT', '/api/settings/anthropic-key', { cookie, body: { key: KEY } });
+    const body = { system: 'x', messages: [{ role: 'user', content: 'oi' }] };
+    await call(base, 'POST', '/api/ai/complete', { cookie, body: { ...body, tier: 'main' } });
+    await call(base, 'POST', '/api/ai/complete', { cookie, body });
+    assert.equal(claude.calls[0].body.model, 'modelo-principal');
+    assert.equal(claude.calls[1].body.model, 'modelo-interno');
   } finally {
     server.close();
   }

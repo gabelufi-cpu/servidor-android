@@ -4,6 +4,7 @@ import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import type { Message, SessionSettings } from '../types';
 import { Sender } from '../types';
+import { useI18n } from '../i18n';
 
 interface ChatWindowProps {
   messages: Message[];
@@ -43,6 +44,7 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
     isListening, transcript, 
     startListening, stopListening, isSupported 
 }) => {
+  const { t } = useI18n();
   const [inputValue, setInputValue] = useState('');
   const [image, setImage] = useState<string | null>(null);
   const [isVideoEnabled, setIsVideoEnabled] = useState(false);
@@ -101,7 +103,7 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
             const stream = await navigator.mediaDevices.getUserMedia({ video: true });
             if (videoRef.current) videoRef.current.srcObject = stream;
             streamRef.current = stream; setIsVideoEnabled(true);
-        } catch (error) { alert("Kamera erişimi reddedildi."); }
+        } catch (error) { alert(t('chat.camera_denied')); }
     }
   }, [isVideoEnabled]);
 

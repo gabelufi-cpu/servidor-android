@@ -28,6 +28,7 @@ const MESSAGES = {
     'err.rate_limited': 'Muitas requisições. Aguarde um minuto e tente de novo',
     'err.prompt_too_large': 'Instruções grandes demais',
     'err.invalid_messages': 'Mensagens inválidas',
+    'err.invalid_image': 'Imagem inválida',
     'prompt.intro':
       'Você é {name}, um assistente pessoal. Responda em português do Brasil, de forma objetiva. ' +
       'Você ainda não tem acesso a ferramentas externas.',
@@ -58,6 +59,7 @@ const MESSAGES = {
     'err.rate_limited': 'Too many requests. Wait a minute and try again',
     'err.prompt_too_large': 'Prompt is too large',
     'err.invalid_messages': 'Invalid messages',
+    'err.invalid_image': 'Invalid image',
     'prompt.intro':
       'You are {name}, a personal assistant. Reply in English, concisely. ' +
       'You do not have access to external tools yet.',

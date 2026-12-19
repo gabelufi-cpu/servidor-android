@@ -1,11 +1,13 @@
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { useI18n } from '../i18n';
 
 interface DivergenceMeterProps {
     isGlitching: boolean;
 }
 
 const DivergenceMeter: React.FC<DivergenceMeterProps> = ({ isGlitching }) => {
+  const { t } = useI18n();
     const [divergence, setDivergence] = useState('1.048596');
     const timeoutRef = useRef<number | null>(null);
     const intervalRef = useRef<number | null>(null);
@@ -59,7 +61,7 @@ const DivergenceMeter: React.FC<DivergenceMeterProps> = ({ isGlitching }) => {
 
     return (
         <div className="text-center">
-            <span className="text-amber-500/80 uppercase font-orbitron tracking-[0.3em] text-[10px] font-bold">World Line Divergence</span>
+            <span className="text-amber-500/80 uppercase font-orbitron tracking-[0.3em] text-[10px] font-bold">{t('divergence.title')}</span>
             <div className="font-roboto-mono text-3xl tracking-[0.15em] mt-1 flex justify-center items-center" style={{ color: '#fbbf24', textShadow: '0 0 15px rgba(251,191,36,0.8)' }}>
                 {divergence.split('').map((char, index) => (
                     <span key={index}>{char}</span>

@@ -1,4 +1,5 @@
 import React from 'react';
+import { useI18n } from '../i18n';
 
 interface MobileMenuProps {
   isOpen: boolean;
@@ -22,6 +23,7 @@ const MobileMenu: React.FC<MobileMenuProps> = ({
   isMusicPlaying, isMusicLoaded, onToggleMusic, onUploadMusic,
   onViewAvatar,
     onOpenLogs}) => {
+  const { t } = useI18n();
   if (!isOpen) return null;
 
   return (
@@ -32,10 +34,10 @@ const MobileMenu: React.FC<MobileMenuProps> = ({
       ></div>
       <div className="relative h-full w-full max-w-xs glass-panel flex flex-col animate-slide-in-left">
         <div className="p-4 flex-shrink-0 flex justify-between items-center border-b border-amber-500/30">
-          <h2 className="text-2xl font-orbitron text-amber-300">Menu</h2>
+          <h2 className="text-2xl font-orbitron text-amber-300">{t('mobile.menu')}</h2>
           <button
             onClick={onClose}
-            aria-label="Close menu"
+            aria-label={t('mobile.close')}
             className="text-amber-400 hover:text-white"
           >
             <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">

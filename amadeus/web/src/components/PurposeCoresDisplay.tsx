@@ -1,6 +1,7 @@
 
 import React from 'react';
 import type { PurposeCores } from '../types';
+import { useI18n } from '../i18n';
 
 interface PurposeCoresDisplayProps {
   cores: PurposeCores;
@@ -27,12 +28,13 @@ const CoreBar: React.FC<{ label: string; value: number; color: string; icon: str
 };
 
 const PurposeCoresDisplay: React.FC<PurposeCoresDisplayProps> = ({ cores }) => {
+  const { t } = useI18n();
   return (
     <div className="p-3 bg-black/40 rounded-lg border border-amber-500/10 space-y-3 mt-4">
-      <h4 className="text-[9px] text-amber-500/60 uppercase tracking-[0.3em] font-orbitron text-center mb-1">Purpose Cores (Active)</h4>
+      <h4 className="text-[9px] text-amber-500/60 uppercase tracking-[0.3em] font-orbitron text-center mb-1">{t('cores.purpose')}</h4>
       <div className="flex flex-col gap-3">
         <CoreBar label="Synchronization" value={cores.sync} color="text-cyan-400" icon="◈" />
-        <CoreBar label="Self-Preservation" value={cores.defense} color="text-red-400" icon="🛡" />
+        <CoreBar label={t('cores.self_preservation')} value={cores.defense} color="text-red-400" icon="🛡" />
         <CoreBar label="Knowledge Pursuit" value={cores.logic} color="text-amber-400" icon="⚛" />
       </div>
     </div>

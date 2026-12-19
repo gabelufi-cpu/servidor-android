@@ -14,11 +14,13 @@ const { pickLang, t } = require('./i18n');
 const COOKIE = 'amadeus_session';
 const SESSION_MS = 30 * 24 * 60 * 60 * 1000;
 const MAX_BODY = 64 * 1024;
+const MAX_AI_BODY = 8 * 1024 * 1024; // room for an attached image
+const AI_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
 const MAX_MESSAGE = 4000;
 const MAX_MEMORY = 50000;
 const HISTORY_LIMIT = 20;
 const AI_MAX_MESSAGES = 40;
-const AI_MAX_CHARS = 20000;
+const AI_MAX_CHARS = 40000;
 const AI_WINDOW_MS = 60 * 1000;
 const JSON_RULE =
   'Responda somente com um objeto JSON válido, sem texto antes ou depois e sem cercas de código.';
@@ -37,13 +39,13 @@ class HttpError extends Error {
   }
 }
 
-function readBody(req) {
+function readBody(req, maxBytes = MAX_BODY) {
   return new Promise((resolve, reject) => {
     let size = 0;
     const chunks = [];
     req.on('data', (chunk) => {
       size += chunk.length;
-      if (size > MAX_BODY) {
+      if (size > maxBytes) {
         reject(new HttpError(413, 'err.body_too_large'));
         req.destroy();
         return;
@@ -55,10 +57,10 @@ function readBody(req) {
   });
 }
 
-async function readJson(req) {
+async function readJson(req, maxBytes = MAX_BODY) {
   const type = String(req.headers['content-type'] || '').split(';')[0].trim();
   if (type !== 'application/json') throw new HttpError(415, 'err.unsupported_media_type');
-  const text = await readBody(req);
+  const text = await readBody(req, maxBytes);
   let body;
   try {
     body = text ? JSON.parse(text) : {};
@@ -297,6 +299,13 @@ function createApp({
     }
     if (messages[0].role !== 'user') throw new HttpError(400, 'err.invalid_messages');
 
+    const image = body.image;
+    if (image !== undefined) {
+      if (!image || !AI_IMAGE_TYPES.includes(image.mimeType) || typeof image.data !== 'string') {
+        throw new HttpError(400, 'err.invalid_image');
+      }
+    }
+
     let total = system.length;
     for (const m of messages) {
       if (!m || (m.role !== 'user' && m.role !== 'assistant') || typeof m.content !== 'string') {
@@ -310,15 +319,27 @@ function createApp({
     const temperature =
       typeof body.temperature === 'number' ? Math.min(Math.max(body.temperature, 0), 1) : undefined;
     const finalSystem = body.json === true ? `${system}\n\n${JSON_RULE}` : system;
+    // 'main' is the reply model; anything else uses the cheaper internal model.
+    const selectedModel = body.tier === 'main' ? model : aiModel;
     const apiKey = decryptSecret(keyRow.secret, masterKey);
+
+    const apiMessages = messages.map(({ role, content }) => ({ role, content }));
+    if (image) {
+      const last = apiMessages[apiMessages.length - 1];
+      if (last.role !== 'user') throw new HttpError(400, 'err.invalid_messages');
+      last.content = [
+        { type: 'image', source: { type: 'base64', media_type: image.mimeType, data: image.data } },
+        { type: 'text', text: last.content },
+      ];
+    }
 
     let text;
     try {
       text = await askClaude({
         apiKey,
-        model: aiModel,
+        model: selectedModel,
         system: finalSystem,
-        messages: messages.map(({ role, content }) => ({ role, content })),
+        messages: apiMessages,
         maxTokens,
         temperature,
         fetchImpl,
@@ -390,7 +411,7 @@ function createApp({
 
       if (method === 'POST' && pathname === '/api/ai/complete') {
         const user = requireUser(req);
-        const [status, body] = await aiComplete(user, await readJson(req));
+        const [status, body] = await aiComplete(user, await readJson(req, MAX_AI_BODY));
         return send(res, status, body);
       }
 

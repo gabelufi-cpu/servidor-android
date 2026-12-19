@@ -1,6 +1,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { kurisuImageDataUrl } from '../assets/kurisu_image';
+import { useI18n } from '../i18n';
 
 export type CallMode = 'amadeus_calling' | 'user_calling' | 'rejected';
 export type CallMood = 'warm' | 'curious' | 'melancholy' | 'awkward';
@@ -32,6 +33,7 @@ const IncomingCallOverlay: React.FC<IncomingCallOverlayProps> = ({
   mode, mood = 'curious', reason = 'STANDARD_ENCRYPTION',
   rejectMessage, onAccept, onDecline, minutesElapsed,
 }) => {
+  const { t } = useI18n();
   const [autoDecline, setAutoDecline] = useState(false);
   const [ringPhase, setRingPhase] = useState(0);
   const colors = MOOD_COLORS[mood];
@@ -69,11 +71,11 @@ const IncomingCallOverlay: React.FC<IncomingCallOverlayProps> = ({
             </div>
           </div>
           <div className="text-center space-y-3">
-            <div className="text-slate-500 text-[10px] tracking-[0.5em] uppercase">AMADEUS // CONNECTION REFUSED</div>
+            <div className="text-slate-500 text-[10px] tracking-[0.5em] uppercase">{t('call.rejected')}</div>
             <div className="text-slate-300 text-base tracking-widest text-center max-w-xs">
               {rejectMessage || '...Şu an konuşmak istemiyorum.'}
             </div>
-            <div className="text-slate-600 text-[9px] tracking-[0.3em] uppercase mt-2">AUTO-DISCONNECT IN 5s</div>
+            <div className="text-slate-600 text-[9px] tracking-[0.3em] uppercase mt-2">{t('call.auto_disconnect')}</div>
           </div>
           <button onClick={onDecline}
             className="mt-2 px-8 py-3 border border-slate-700 text-slate-500 text-[10px] tracking-[0.4em] uppercase hover:border-slate-500 hover:text-slate-300 transition-all rounded-xl">
@@ -101,7 +103,7 @@ const IncomingCallOverlay: React.FC<IncomingCallOverlayProps> = ({
             Incoming Signal // {reason}
           </div>
           <h2 className="text-white text-4xl tracking-widest mb-1" style={{ textShadow: `0 0 15px ${colors.glow}` }}>AMADEUS</h2>
-          <p className={`${colors.text} text-xs tracking-widest uppercase opacity-60`}>Subject: Makise Kurisu</p>
+          <p className={`${colors.text} text-xs tracking-widest uppercase opacity-60`}>{t('call.subject')}</p>
           {minutesElapsed !== undefined && (
             <p className="text-slate-600 text-[9px] tracking-[0.3em] uppercase mt-2">
               Last contact: {formatElapsed(minutesElapsed)}
@@ -135,7 +137,7 @@ const IncomingCallOverlay: React.FC<IncomingCallOverlayProps> = ({
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
               </svg>
             </div>
-            <span className="text-red-500 text-[10px] tracking-[0.4em] uppercase font-bold">Decline</span>
+            <span className="text-red-500 text-[10px] tracking-[0.4em] uppercase font-bold">{t('call.decline')}</span>
           </button>
           <button onClick={onAccept} className="group flex flex-col items-center gap-4 transition-transform active:scale-95">
             <div className="w-20 h-20 rounded-full flex items-center justify-center transition-all"
@@ -144,7 +146,7 @@ const IncomingCallOverlay: React.FC<IncomingCallOverlayProps> = ({
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
               </svg>
             </div>
-            <span className={`${colors.text} text-[10px] tracking-[0.4em] uppercase font-bold`}>Answer</span>
+            <span className={`${colors.text} text-[10px] tracking-[0.4em] uppercase font-bold`}>{t('call.answer')}</span>
           </button>
         </div>
 
@@ -168,7 +170,7 @@ const IncomingCallOverlay: React.FC<IncomingCallOverlayProps> = ({
           Connecting... // {reason}
         </div>
         <h2 className="text-white text-4xl tracking-widest mb-1 drop-shadow-[0_0_15px_rgba(255,255,255,0.3)]">AMADEUS</h2>
-        <p className="text-amber-400/60 text-sm tracking-widest uppercase">Subject: Makise Kurisu</p>
+        <p className="text-amber-400/60 text-sm tracking-widest uppercase">{t('call.subject')}</p>
       </div>
       <div className="relative z-10 w-48 h-48 sm:w-64 sm:h-64 flex items-center justify-center">
         <div className="absolute inset-0 border-2 border-amber-500/20 rounded-full animate-ping" />
@@ -184,7 +186,7 @@ const IncomingCallOverlay: React.FC<IncomingCallOverlayProps> = ({
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
             </svg>
           </div>
-          <span className="text-red-500 text-[10px] tracking-[0.4em] uppercase font-bold">Disconnect</span>
+          <span className="text-red-500 text-[10px] tracking-[0.4em] uppercase font-bold">{t('call.disconnect')}</span>
         </button>
         {onAccept && (
           <button onClick={onAccept} className="group flex flex-col items-center gap-4 transition-transform active:scale-95">
@@ -193,7 +195,7 @@ const IncomingCallOverlay: React.FC<IncomingCallOverlayProps> = ({
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
               </svg>
             </div>
-            <span className="text-green-500 text-[10px] tracking-[0.4em] uppercase font-bold">Synchronize</span>
+            <span className="text-green-500 text-[10px] tracking-[0.4em] uppercase font-bold">{t('call.synchronize')}</span>
           </button>
         )}
       </div>

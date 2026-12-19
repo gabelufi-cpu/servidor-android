@@ -5,8 +5,10 @@ import type { UserProfile, AmadeusState, AmygdalaAnalysis } from '../types';
 import { kurisuImageDataUrl } from '../assets/kurisu_image';
 import EmotionCores from './EmotionCores';
 import PurposeCoresDisplay from './PurposeCoresDisplay';
+import { useI18n } from '../i18n';
 
 const SystemClock: React.FC = () => {
+  const { t } = useI18n();
     const [time, setTime] = useState(new Date());
     useEffect(() => {
         const timer = setInterval(() => setTime(new Date()), 1000);
@@ -20,7 +22,7 @@ const SystemClock: React.FC = () => {
     };
     return (
         <div className="text-center mb-2">
-            <span className="text-[10px] text-amber-500 uppercase font-orbitron tracking-[0.2em] opacity-60">System Time</span>
+            <span className="text-[10px] text-amber-500 uppercase font-orbitron tracking-[0.2em] opacity-60">{t('avatar.system_time')}</span>
             <div className="font-roboto-mono text-xl tracking-[0.1em] text-amber-400 drop-shadow-[0_0_8px_rgba(251,191,36,0.5)]">
                 {formatTime(time)}
             </div>
@@ -60,12 +62,13 @@ const AmadeusAvatar: React.FC<{
     onOpenMemories, onOpenKurisuProfile, isMusicPlaying, isMusicLoaded,
     onToggleMusic, onUploadMusic, onViewAvatar, isGlitching, onOpenLogs
 }) => {
+  const { t } = useI18n();
   return (
     <div className="glass-panel p-6 rounded-lg h-full flex flex-col justify-between overflow-y-auto scrollbar-thin-amber">
       <div>
         <div className="text-center mb-6">
           <h1 className="text-4xl font-orbitron text-amber-300 tracking-widest glitch" data-text="AMADEUS">AMADEUS</h1>
-          <p className="text-sm text-amber-400 font-roboto-mono">System Ver. 0.852943</p>
+          <p className="text-sm text-amber-400 font-roboto-mono">{t('avatar.version')}</p>
         </div>
 
         <div className="relative flex justify-center items-center my-8 h-48">
@@ -182,7 +185,7 @@ const AmadeusAvatar: React.FC<{
             <button
               onClick={onSignOut}
               className="flex-shrink-0 text-center py-2 px-3 border border-amber-500/50 text-amber-300 rounded-md hover:bg-amber-500/20 hover:text-white transition-colors duration-300 font-orbitron text-xs tracking-wider"
-              title="Sign Out"
+              title={t('avatar.sign_out')}
             >
               SIGN OUT
             </button>

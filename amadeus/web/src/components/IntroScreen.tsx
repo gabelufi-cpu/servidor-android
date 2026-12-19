@@ -1,5 +1,6 @@
 
 import React, { useState, useEffect } from 'react';
+import { useI18n } from '../i18n';
 
 interface IntroScreenProps {
   onComplete: () => void;
@@ -7,6 +8,7 @@ interface IntroScreenProps {
 }
 
 const IntroScreen: React.FC<IntroScreenProps> = ({ onComplete, onToggleAudio }) => {
+  const { t } = useI18n();
   const [isStarted, setIsStarted] = useState(false);
   const [audioActive, setAudioActive] = useState(false);
   const [progress, setProgress] = useState(0);
@@ -113,14 +115,14 @@ const IntroScreen: React.FC<IntroScreenProps> = ({ onComplete, onToggleAudio }) 
                   className="relative px-20 py-8 border border-amber-500/30 bg-amber-500/5 hover:bg-amber-500/10 transition-all duration-700 rounded-sm overflow-hidden group"
                 >
                   <div className="absolute inset-0 bg-gradient-to-r from-transparent via-amber-500/10 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000"></div>
-                  <span className="text-amber-500 tracking-[1.2em] text-2xl font-bold ml-[1.2em] transition-colors group-hover:text-white">INITIALIZE</span>
+                  <span className="text-amber-500 tracking-[1.2em] text-2xl font-bold ml-[1.2em] transition-colors group-hover:text-white">{t('intro.initialize')}</span>
                 </button>
             </div>
-            <div className="mt-10 text-[8px] text-amber-500/20 tracking-[0.8em] uppercase">Brain-Computer Interface Standby</div>
+            <div className="mt-10 text-[8px] text-amber-500/20 tracking-[0.8em] uppercase">{t('intro.standby')}</div>
           </div>
         ) : (
           <div className={`flex flex-col items-center animate-fade-in w-72 transition-all duration-700 ${isExiting ? 'opacity-0' : 'opacity-100'}`}>
-            <div className="text-[9px] text-amber-500/40 tracking-[1em] uppercase font-bold mb-6 animate-pulse">Synchronizing Memories</div>
+            <div className="text-[9px] text-amber-500/40 tracking-[1em] uppercase font-bold mb-6 animate-pulse">{t('intro.syncing')}</div>
             
             <div className="relative w-full h-[2px] bg-amber-950/30 overflow-hidden">
                 <div 

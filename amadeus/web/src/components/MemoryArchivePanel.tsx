@@ -1,6 +1,7 @@
 
 import React from 'react';
 import type { SynthesizedMemory } from '../types';
+import { useI18n } from '../i18n';
 
 interface MemoryArchivePanelProps {
   isOpen: boolean;
@@ -9,6 +10,7 @@ interface MemoryArchivePanelProps {
 }
 
 const MemoryArchivePanel: React.FC<MemoryArchivePanelProps> = ({ isOpen, memories, onClose }) => {
+  const { t } = useI18n();
   if (!isOpen) return null;
 
   const sortedMemories = [...memories].sort((a, b) => b.timestamp - a.timestamp);
@@ -22,8 +24,8 @@ const MemoryArchivePanel: React.FC<MemoryArchivePanelProps> = ({ isOpen, memorie
       <div className="relative h-full w-full max-w-md glass-panel flex flex-col animate-slide-in-left border-r border-amber-500/30">
         <div className="p-6 flex-shrink-0 flex justify-between items-center border-b border-amber-500/30 bg-amber-500/5">
           <div>
-            <h2 className="text-2xl font-orbitron text-amber-300 tracking-tighter">Memory Archive</h2>
-            <p className="text-[9px] text-amber-500/50 uppercase tracking-[0.3em] font-roboto-mono mt-1">Classified Log // Subject 004</p>
+            <h2 className="text-2xl font-orbitron text-amber-300 tracking-tighter">{t('memory.archive_title')}</h2>
+            <p className="text-[9px] text-amber-500/50 uppercase tracking-[0.3em] font-roboto-mono mt-1">{t('memory.archive_sub')}</p>
           </div>
           <button
             onClick={onClose}
@@ -62,7 +64,7 @@ const MemoryArchivePanel: React.FC<MemoryArchivePanelProps> = ({ isOpen, memorie
                              {memory.emotionalSnapshot && (
                                  <div className="flex items-center gap-1">
                                      <div className="w-1.5 h-1.5 bg-cyan-500 rounded-full animate-pulse"></div>
-                                     <span className="text-[9px] text-cyan-600 font-bold uppercase font-orbitron">Neural Stabilized</span>
+                                     <span className="text-[9px] text-cyan-600 font-bold uppercase font-orbitron">{t('memory.stabilized')}</span>
                                  </div>
                              )}
                         </div>
@@ -79,8 +81,8 @@ const MemoryArchivePanel: React.FC<MemoryArchivePanelProps> = ({ isOpen, memorie
                 <div className="w-16 h-16 border-2 border-dashed border-amber-900 rounded-full flex items-center justify-center mb-6 animate-spin-slow">
                     <svg xmlns="http://www.w3.org/2000/svg" className="h-8 w-8 text-amber-900" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4" /></svg>
                 </div>
-                <p className="text-amber-700 font-orbitron text-xs tracking-widest uppercase">Archive Empty</p>
-                <p className="text-[10px] text-slate-700 mt-2 font-roboto-mono">Initiate neural synchronization to populate matrix logs.</p>
+                <p className="text-amber-700 font-orbitron text-xs tracking-widest uppercase">{t('memory.empty')}</p>
+                <p className="text-[10px] text-slate-700 mt-2 font-roboto-mono">{t('memory.empty_hint')}</p>
              </div>
           )}
         </div>

@@ -128,6 +128,7 @@ const AVAILABLE_TRACKS = [
 const SettingsPanel: React.FC<SettingsPanelProps> = ({ 
     currentSettings, currentTtsSettings, currentMusicSettings, onSave, onClose, voices, onTestVoice
 }) => {
+  const { t } = useI18n();
   const [settings, setSettings] = useState<PersonalitySettings>(currentSettings);
   const [ttsSettings, setTtsSettings] = useState<TtsSettings>(currentTtsSettings);
   const [musicSettings, setMusicSettings] = useState<MusicSettings>(currentMusicSettings);
@@ -155,8 +156,8 @@ const SettingsPanel: React.FC<SettingsPanelProps> = ({
         
         <div className="p-6 border-b border-amber-500/20 flex justify-between items-center bg-black/40">
             <div>
-                <h2 className="text-2xl font-orbitron text-amber-300 tracking-widest uppercase">System Config</h2>
-                <p className="text-[9px] font-roboto-mono text-amber-600/60 uppercase tracking-[0.2em] mt-1">Core Protocols // Visual State</p>
+                <h2 className="text-2xl font-orbitron text-amber-300 tracking-widest uppercase">{t('cfg.system_config')}</h2>
+                <p className="text-[9px] font-roboto-mono text-amber-600/60 uppercase tracking-[0.2em] mt-1">{t('cfg.protocols')}</p>
             </div>
             <button onClick={onClose} className="p-2 text-amber-500/50 hover:text-amber-400 transition-colors bg-white/5 rounded-full">
                 <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
@@ -167,7 +168,7 @@ const SettingsPanel: React.FC<SettingsPanelProps> = ({
             <section>
                 <div className="flex items-center gap-3 mb-6">
                     <div className="h-px flex-grow bg-gradient-to-r from-transparent to-red-500/30"></div>
-                    <h3 className="text-xs font-orbitron text-red-500 tracking-[0.3em] uppercase whitespace-nowrap">Neural Link Configuration</h3>
+                    <h3 className="text-xs font-orbitron text-red-500 tracking-[0.3em] uppercase whitespace-nowrap">{t('cfg.neural_link')}</h3>
                     <div className="h-px flex-grow bg-gradient-to-l from-transparent to-red-500/30"></div>
                 </div>
                 
@@ -177,14 +178,14 @@ const SettingsPanel: React.FC<SettingsPanelProps> = ({
             <section>
                 <div className="flex items-center gap-3 mb-6">
                     <div className="h-px flex-grow bg-gradient-to-r from-transparent to-cyan-500/30"></div>
-                    <h3 className="text-xs font-orbitron text-cyan-500 tracking-[0.3em] uppercase whitespace-nowrap">Interface Mode</h3>
+                    <h3 className="text-xs font-orbitron text-cyan-500 tracking-[0.3em] uppercase whitespace-nowrap">{t('cfg.interface_mode')}</h3>
                     <div className="h-px flex-grow bg-gradient-to-l from-transparent to-cyan-500/30"></div>
                 </div>
                 
                 <div className="flex items-center justify-between p-4 bg-cyan-500/5 rounded-xl border border-cyan-500/10">
                     <div className="flex flex-col gap-1">
-                        <span className="text-[11px] font-orbitron text-cyan-400 tracking-widest uppercase">Full Screen Mode</span>
-                        <span className="text-[9px] text-slate-500 italic">Maximize immersion (F11)</span>
+                        <span className="text-[11px] font-orbitron text-cyan-400 tracking-widest uppercase">{t('cfg.fullscreen')}</span>
+                        <span className="text-[9px] text-slate-500 italic">{t('cfg.fullscreen_hint')}</span>
                     </div>
                     <button
                         onClick={toggleFullScreen}
@@ -198,13 +199,13 @@ const SettingsPanel: React.FC<SettingsPanelProps> = ({
             <section>
                 <div className="flex items-center gap-3 mb-6">
                     <div className="h-px flex-grow bg-gradient-to-r from-transparent to-amber-500/30"></div>
-                    <h3 className="text-xs font-orbitron text-amber-500 tracking-[0.3em] uppercase whitespace-nowrap">Audio Atmosphere</h3>
+                    <h3 className="text-xs font-orbitron text-amber-500 tracking-[0.3em] uppercase whitespace-nowrap">{t('cfg.audio')}</h3>
                     <div className="h-px flex-grow bg-gradient-to-l from-transparent to-amber-500/30"></div>
                 </div>
                 
                 <div className="space-y-6">
                     <div>
-                        <label className="block text-[10px] font-orbitron text-amber-500/50 uppercase tracking-widest mb-3 ml-1">Track Selection</label>
+                        <label className="block text-[10px] font-orbitron text-amber-500/50 uppercase tracking-widest mb-3 ml-1">{t('cfg.track')}</label>
                         <select 
                             value={musicSettings.selectedTrack} 
                             onChange={(e) => handleMusicChange('selectedTrack', e.target.value)}
@@ -220,8 +221,8 @@ const SettingsPanel: React.FC<SettingsPanelProps> = ({
 
                     <div className="flex items-center justify-between p-4 bg-amber-500/5 rounded-xl border border-amber-500/10">
                         <div className="flex flex-col gap-1">
-                            <span className="text-[11px] font-orbitron text-amber-400 tracking-widest uppercase">Playback State</span>
-                            <span className="text-[9px] text-slate-500 italic">Background music loop toggle</span>
+                            <span className="text-[11px] font-orbitron text-amber-400 tracking-widest uppercase">{t('cfg.playback')}</span>
+                            <span className="text-[9px] text-slate-500 italic">{t('cfg.loop_hint')}</span>
                         </div>
                         <button
                             onClick={() => handleMusicChange('isPlaying', !musicSettings.isPlaying)}
