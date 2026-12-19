@@ -14,6 +14,7 @@ Guia completo para transformar um smartphone Android (testado no **ASUS ROG Phon
 7. [Etapa 5: Automação de Inicialização (Boot 24/7)](#-etapa-5-automação-de-inicialização-boot-247)
 8. [Etapa 6: Acesso Externo e Webhooks (Opcional)](#-etapa-6-acesso-externo-e-webhooks-opcional)
 9. [Painel de Acessos e Comandos Úteis](#-painel-de-acessos-e-comandos-úteis)
+10. [Estado atual do servidor ROG](#-estado-atual-do-servidor-rog)
 
 ---
 
@@ -205,3 +206,42 @@ Após aguardar ~30 segundos da execução do script, acesse pelo navegador de qu
   ```bash
   pkill -f filebrowser && pkill -f n8n && ~/.termux/boot/start-servidor.sh
   ```
+
+---
+
+## 📌 Estado atual do servidor ROG
+
+Resumo do que já está montado no ASUS ROG Phone 5s (servidor **ROG**). Esta seção registra o que existe hoje; as etapas acima são o guia geral.
+
+> 🔒 Esta página é pública. Não coloque aqui IPs da rede, senhas, tokens, IDs do Telegram, nomes de usuário ou caminhos de chaves.
+
+### O que já funciona
+
+| Item | Situação |
+| :--- | :--- |
+| **Termux** | Instalado no celular (sem root). |
+| **SSH** | Servidor SSH do Termux ativo na porta `8022`, usado pelo PC para administrar o celular. |
+| **Chave SSH** | Acesso por chave configurado entre o PC e o celular. |
+| **Login por senha** | Ainda ativo. Será desativado depois que o acesso por chave estiver confirmado. |
+| **n8n** | Rodando dentro do Termux. |
+| **Claude Code** | Instalado no PC. Executa comandos no celular através do SSH. |
+
+### Como as peças se conectam
+
+```text
+PC (Claude Code) ──SSH porta 8022, chave──▶ ROG Phone (Termux)
+                                                 └── n8n
+Telegram ◀──consulta periódica (sem endereço público)── n8n
+```
+
+### Próximo passo: bot do Telegram
+
+* Um bot do Telegram recebe as mensagens do dono e aciona o n8n.
+* Antes de responder, o n8n confere se a mensagem veio do ID do dono. Mensagens de outras pessoas são ignoradas.
+* O n8n busca as mensagens no Telegram de tempos em tempos (consulta periódica). Assim o servidor não precisa de endereço público, túnel ou porta aberta no roteador.
+
+### Pendências
+
+- [ ] Desativar o login por senha no SSH (deixar só a chave).
+- [ ] Montar o fluxo do bot do Telegram no n8n com a checagem do ID do dono.
+- [ ] Revisar o `install.sh` e os comandos de instalação deste README antes de usá-los: alguns endereços de download (`curl ... | bash`) não são os oficiais.
