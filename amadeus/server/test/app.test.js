@@ -1,0 +1,246 @@
+'use strict';
+
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const crypto = require('node:crypto');
+const http = require('node:http');
+const { openDb } = require('../src/db');
+const { createApp } = require('../src/app');
+const { loadMasterKey } = require('../src/crypto');
+
+const KEY = 'sk-ant-api03-TESTE_chave_fake_1234567890';
+
+function fakeClaude(replyText = 'Olá, eu sou o Amadeus.') {
+  const calls = [];
+  const fetchImpl = async (url, opts) => {
+    calls.push({ url, headers: opts.headers, body: JSON.parse(opts.body) });
+    return new Response(JSON.stringify({ content: [{ type: 'text', text: replyText }] }), {
+      status: 200,
+      headers: { 'content-type': 'application/json' },
+    });
+  };
+  return { calls, fetchImpl };
+}
+
+async function startServer(fetchImpl) {
+  const db = openDb(':memory:');
+  const masterKey = crypto.randomBytes(32);
+  const app = createApp({ db, masterKey, fetchImpl, secureCookies: false });
+  const server = http.createServer(app);
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const base = `http://127.0.0.1:${server.address().port}`;
+  return { db, masterKey, server, base };
+}
+
+async function call(base, method, path, { body, cookie } = {}) {
+  const headers = {};
+  if (body !== undefined) headers['content-type'] = 'application/json';
+  if (cookie) headers.cookie = cookie;
+  const res = await fetch(base + path, {
+    method,
+    headers,
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  const text = await res.text();
+  return {
+    status: res.status,
+    json: text ? JSON.parse(text) : null,
+    cookie: res.headers.get('set-cookie'),
+  };
+}
+
+function sessionCookie(setCookie) {
+  return setCookie.split(';')[0];
+}
+
+async function registerAndLogin(base, email = 'ana@example.com') {
+  const res = await call(base, 'POST', '/api/auth/register', {
+    body: { email, password: 'senha-forte-123' },
+  });
+  assert.equal(res.status, 201);
+  return sessionCookie(res.cookie);
+}
+
+test('registro cria sessão e /api/me responde para quem está logado', async () => {
+  const { server, base } = await startServer(fakeClaude().fetchImpl);
+  try {
+    const anon = await call(base, 'GET', '/api/me');
+    assert.equal(anon.status, 401);
+
+    const cookie = await registerAndLogin(base);
+    const me = await call(base, 'GET', '/api/me', { cookie });
+    assert.equal(me.status, 200);
+    assert.equal(me.json.email, 'ana@example.com');
+  } finally {
+    server.close();
+  }
+});
+
+test('login com senha errada é recusado sem revelar se o e-mail existe', async () => {
+  const { server, base } = await startServer(fakeClaude().fetchImpl);
+  try {
+    await registerAndLogin(base);
+    const wrong = await call(base, 'POST', '/api/auth/login', {
+      body: { email: 'ana@example.com', password: 'errada-123456' },
+    });
+    const unknown = await call(base, 'POST', '/api/auth/login', {
+      body: { email: 'ninguem@example.com', password: 'errada-123456' },
+    });
+    assert.equal(wrong.status, 401);
+    assert.equal(unknown.status, 401);
+    assert.equal(wrong.json.error, unknown.json.error);
+  } finally {
+    server.close();
+  }
+});
+
+test('a conta admin fixa do fan project não existe aqui', async () => {
+  const { server, base } = await startServer(fakeClaude().fetchImpl);
+  try {
+    const res = await call(base, 'POST', '/api/auth/login', {
+      body: { email: 'ferris', password: 'kgıqwcn92137gfjtıwerv7cx12306n' },
+    });
+    assert.equal(res.status, 401);
+  } finally {
+    server.close();
+  }
+});
+
+test('chat sem chave cadastrada é recusado', async () => {
+  const { server, base } = await startServer(fakeClaude().fetchImpl);
+  try {
+    const cookie = await registerAndLogin(base);
+    const res = await call(base, 'POST', '/api/chat', { cookie, body: { message: 'oi' } });
+    assert.equal(res.status, 400);
+  } finally {
+    server.close();
+  }
+});
+
+test('chave é guardada criptografada e nunca volta pela API', async () => {
+  const { server, base, db, masterKey } = await startServer(fakeClaude().fetchImpl);
+  try {
+    const cookie = await registerAndLogin(base);
+    const invalid = await call(base, 'PUT', '/api/settings/anthropic-key', {
+      cookie,
+      body: { key: 'nao-e-uma-chave' },
+    });
+    assert.equal(invalid.status, 400);
+
+    const saved = await call(base, 'PUT', '/api/settings/anthropic-key', { cookie, body: { key: KEY } });
+    assert.equal(saved.status, 204);
+
+    const settings = await call(base, 'GET', '/api/settings', { cookie });
+    assert.deepEqual(settings.json, { anthropicKeyConfigured: true });
+    assert.ok(!JSON.stringify(settings.json).includes(KEY));
+
+    const row = db.prepare("SELECT secret FROM api_keys WHERE provider = 'anthropic'").get();
+    assert.ok(!row.secret.includes(KEY), 'segredo não pode estar em texto puro');
+    assert.ok(row.secret.startsWith('v1:'));
+    assert.ok(masterKey.length === 32);
+  } finally {
+    server.close();
+  }
+});
+
+test('chat usa a chave do usuário, a memória e guarda o histórico', async () => {
+  const claude = fakeClaude('Pronto, anotado.');
+  const { server, base } = await startServer(claude.fetchImpl);
+  try {
+    const cookie = await registerAndLogin(base);
+    await call(base, 'PUT', '/api/settings/anthropic-key', { cookie, body: { key: KEY } });
+    await call(base, 'PUT', '/api/memory', { cookie, body: { content: 'Prefere reuniões de manhã.' } });
+
+    const chat = await call(base, 'POST', '/api/chat', { cookie, body: { message: 'Marque algo para amanhã' } });
+    assert.equal(chat.status, 200);
+    assert.equal(chat.json.reply, 'Pronto, anotado.');
+
+    const sent = claude.calls[0];
+    assert.equal(sent.headers['x-api-key'], KEY);
+    assert.match(sent.body.system, /Prefere reuniões de manhã\./);
+    assert.equal(sent.body.messages.at(-1).content, 'Marque algo para amanhã');
+
+    const history = await call(base, 'GET', '/api/messages', { cookie });
+    assert.deepEqual(
+      history.json.messages.map((m) => m.role),
+      ['user', 'assistant']
+    );
+  } finally {
+    server.close();
+  }
+});
+
+test('chave recusada pelo Claude vira erro claro, sem vazar detalhes', async () => {
+  const fetchImpl = async () => new Response('{"error":"invalid x-api-key"}', { status: 401 });
+  const { server, base } = await startServer(fetchImpl);
+  try {
+    const cookie = await registerAndLogin(base);
+    await call(base, 'PUT', '/api/settings/anthropic-key', { cookie, body: { key: KEY } });
+    const res = await call(base, 'POST', '/api/chat', { cookie, body: { message: 'oi' } });
+    assert.equal(res.status, 400);
+    assert.equal(res.json.error, 'Chave da Anthropic recusada');
+  } finally {
+    server.close();
+  }
+});
+
+test('rotas protegidas exigem sessão e JSON', async () => {
+  const { server, base } = await startServer(fakeClaude().fetchImpl);
+  try {
+    const cookie = await registerAndLogin(base);
+    const noType = await fetch(base + '/api/memory', {
+      method: 'PUT',
+      headers: { cookie, 'content-type': 'text/plain' },
+      body: '{"content":"x"}',
+    });
+    assert.equal(noType.status, 415);
+
+    const badJson = await fetch(base + '/api/auth/login', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: '{quebrado',
+    });
+    assert.equal(badJson.status, 400);
+
+    const unknown = await call(base, 'GET', '/api/nao-existe');
+    assert.equal(unknown.status, 404);
+  } finally {
+    server.close();
+  }
+});
+
+test('logout invalida a sessão', async () => {
+  const { server, base } = await startServer(fakeClaude().fetchImpl);
+  try {
+    const cookie = await registerAndLogin(base);
+    const out = await call(base, 'POST', '/api/auth/logout', { cookie });
+    assert.equal(out.status, 204);
+    const me = await call(base, 'GET', '/api/me', { cookie });
+    assert.equal(me.status, 401);
+  } finally {
+    server.close();
+  }
+});
+
+test('senha curta e e-mail inválido são recusados no registro', async () => {
+  const { server, base } = await startServer(fakeClaude().fetchImpl);
+  try {
+    const short = await call(base, 'POST', '/api/auth/register', {
+      body: { email: 'b@example.com', password: '123' },
+    });
+    const badMail = await call(base, 'POST', '/api/auth/register', {
+      body: { email: 'nao-e-email', password: 'senha-forte-123' },
+    });
+    assert.equal(short.status, 400);
+    assert.equal(badMail.status, 400);
+  } finally {
+    server.close();
+  }
+});
+
+test('loadMasterKey exige 32 bytes', () => {
+  assert.throws(() => loadMasterKey({}), /AMADEUS_MASTER_KEY ausente/);
+  assert.throws(() => loadMasterKey({ AMADEUS_MASTER_KEY: 'curta' }), /32 bytes/);
+  const ok = loadMasterKey({ AMADEUS_MASTER_KEY: crypto.randomBytes(32).toString('base64') });
+  assert.equal(ok.length, 32);
+});
