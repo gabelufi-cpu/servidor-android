@@ -1,4 +1,3 @@
-import { apiFetch } from './apiBridge';
 /**
  * ORBITOFRONTAL CORTEX (OFC) v3.0
  * ==================================
@@ -22,13 +21,13 @@ import { apiFetch } from './apiBridge';
  */
 
 import type { OFCAnalysis, EmotionalStateValues, Message, NeurotransmitterState } from '../types';
+import { llmFetch, LLM_CHAT } from './llm';
 
 
 export const processOFC = async (
   message: string,
   currentEmotions: EmotionalStateValues,
   history: Message[],
-  groqKey: string,
   nc?: NeurotransmitterState
 ): Promise<OFCAnalysis> => {
   const fallback: OFCAnalysis = {
@@ -36,7 +35,6 @@ export const processOFC = async (
     reputationRisk: 0, socialFilterSuggestion: 'ADAPT',
     perceivedSocialStanding: 'Yabancı', impact: {}
   };
-  if (!groqKey) return fallback;
 
   const historySnippet = history.slice(-5).map(h => h.text).join(' ').slice(-350);
   const dopamineLevel = nc?.dopamine ?? 52;
@@ -79,9 +77,9 @@ YANIT (sadece JSON):
 }`;
 
   try {
-    const resp = await apiFetch('https://api.groq.com/openai/v1/chat/completions', {
+    const resp = await llmFetch(LLM_CHAT, {
       method: 'POST',
-      headers: { 'Authorization': `Bearer ${groqKey}`, 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         model: 'openai/gpt-oss-safeguard-20b',
         messages: [

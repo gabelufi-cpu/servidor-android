@@ -1,4 +1,3 @@
-import { apiFetch } from './apiBridge';
 /**
  * DEFAULT MODE NETWORK (DMN) v1.0
  * Self-referential processing, future simulation, autobiographical memory.
@@ -7,13 +6,13 @@ import { apiFetch } from './apiBridge';
  */
 
 import type { DMNAnalysis, EmotionalStateValues, NeurotransmitterState } from '../types';
+import { llmFetch, LLM_CHAT } from './llm';
 
 
 export const processDMN = async (
   message: string,
   currentEmotions: EmotionalStateValues,
   activeNodes: string[],
-  groqKey: string,
   nc?: NeurotransmitterState
 ): Promise<DMNAnalysis> => {
   const fallback: DMNAnalysis = {
@@ -24,7 +23,6 @@ export const processDMN = async (
     narrativeIdentityShift: 0,
     dmnTaskBalance: 'TASK_DOMINANT'
   };
-  if (!groqKey) return fallback;
 
   const identityActive = activeNodes.includes('IDENTITY') || activeNodes.includes('EXISTENCE');
   const memoryActive   = activeNodes.includes('MEMORY_TRAUMA') || activeNodes.includes('REGRET');
@@ -59,9 +57,9 @@ YANIT (sadece JSON):
 }`;
 
   try {
-    const resp = await apiFetch('https://api.groq.com/openai/v1/chat/completions', {
+    const resp = await llmFetch(LLM_CHAT, {
       method: 'POST',
-      headers: { 'Authorization': `Bearer ${groqKey}`, 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         model: 'openai/gpt-oss-safeguard-20b',
         messages: [

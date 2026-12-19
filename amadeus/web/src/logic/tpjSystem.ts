@@ -1,4 +1,3 @@
-import { apiFetch } from './apiBridge';
 /**
  * TEMPOROPARIETAL JUNCTION (TPJ) v3.0
  * ======================================
@@ -25,6 +24,7 @@ import { apiFetch } from './apiBridge';
  */
 
 import type { TPJAnalysis, EmotionalStateValues, Message, NeurotransmitterState } from '../types';
+import { llmFetch, LLM_CHAT } from './llm';
 
 
 export const processTPJ = async (
@@ -32,7 +32,6 @@ export const processTPJ = async (
   currentEmotions: EmotionalStateValues,
   history: Message[],
   activeNodes: string[],
-  groqKey: string,
   nc?: NeurotransmitterState
 ): Promise<TPJAnalysis> => {
   const fallback: TPJAnalysis = {
@@ -44,7 +43,6 @@ export const processTPJ = async (
     perceivedEmotionsOfUser: 'Belirsiz — ilk değerlendirme',
     impact: {}
   };
-  if (!groqKey) return fallback;
 
   const recentHistory = history.slice(-6)
     .map(m => `${m.sender === 'USER' ? 'U' : 'K'}: ${m.text.slice(0, 110)}`)
@@ -100,9 +98,9 @@ YANIT (sadece JSON):
 }`;
 
   try {
-    const resp = await apiFetch('https://api.groq.com/openai/v1/chat/completions', {
+    const resp = await llmFetch(LLM_CHAT, {
       method: 'POST',
-      headers: { 'Authorization': `Bearer ${groqKey}`, 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         model: 'openai/gpt-oss-safeguard-20b',
         messages: [

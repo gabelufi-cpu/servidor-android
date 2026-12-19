@@ -1,4 +1,3 @@
-import { apiFetch } from './apiBridge';
 /**
  * THALAMUS SYSTEM v3.0
  * =======================
@@ -20,6 +19,7 @@ import { apiFetch } from './apiBridge';
 
 import type { ThalamusAnalysis, EmotionalStateValues, Message, NeurotransmitterState } from '../types';
 import { Sender } from '../types';
+import { llmFetch, LLM_CHAT } from './llm';
 
 
 export const processThalamus = async (
@@ -27,7 +27,6 @@ export const processThalamus = async (
   currentEmotions: EmotionalStateValues,
   history: Message[],
   activeNodes: string[],
-  groqKey: string,
   nc?: NeurotransmitterState
 ): Promise<ThalamusAnalysis> => {
   const fallback: ThalamusAnalysis = {
@@ -36,7 +35,6 @@ export const processThalamus = async (
     gatingState: { suppressPFC: false, amplifyLimbic: false },
     attentionTarget: 'Sensory integration'
   };
-  if (!groqKey) return fallback;
 
   const context = history.slice(-5)
     .map(m => `${m.sender === Sender.User ? 'Kullanıcı' : 'Amadeus'}: ${m.text.slice(0, 120)}`)
@@ -92,9 +90,9 @@ YANIT (sadece JSON):
 }`;
 
   try {
-    const resp = await apiFetch('https://api.groq.com/openai/v1/chat/completions', {
+    const resp = await llmFetch(LLM_CHAT, {
       method: 'POST',
-      headers: { 'Authorization': `Bearer ${groqKey}`, 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         model: 'openai/gpt-oss-safeguard-20b',
         messages: [

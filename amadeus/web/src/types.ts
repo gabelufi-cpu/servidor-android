@@ -1,5 +1,4 @@
 
-import { GoogleGenAI } from '@google/genai';
 
 export enum Sender {
   User = 'USER',

@@ -18,6 +18,15 @@ const en = {
   'auth.loading': 'Synchronizing...',
   'auth.switch.toRegister': 'Create New Neural Profile',
   'auth.switch.toLogin': 'Access Existing Cognitive Core',
+  'settings.claude.configured': 'Claude key saved on the server',
+  'settings.claude.not_configured': 'No Claude key saved yet',
+  'settings.claude.placeholder': 'Paste your Anthropic API key...',
+  'settings.claude.hint': 'Stored encrypted on the Amadeus server. It is never shown again.',
+  'settings.claude.save': 'Save key',
+  'settings.claude.remove': 'Remove',
+  'settings.claude.saved': 'Key saved.',
+  'settings.claude.removed': 'Key removed.',
+  'settings.claude.error': 'Could not save the key. Try again.',
 } as const;
 
 export type MessageKey = keyof typeof en;
@@ -40,6 +49,15 @@ const ptBR: Record<MessageKey, string> = {
   'auth.loading': 'Sincronizando...',
   'auth.switch.toRegister': 'Criar novo perfil neural',
   'auth.switch.toLogin': 'Acessar núcleo cognitivo existente',
+  'settings.claude.configured': 'Chave do Claude salva no servidor',
+  'settings.claude.not_configured': 'Nenhuma chave do Claude salva ainda',
+  'settings.claude.placeholder': 'Cole sua chave de API da Anthropic...',
+  'settings.claude.hint': 'Guardada criptografada no servidor do Amadeus. Não é mostrada de novo.',
+  'settings.claude.save': 'Salvar chave',
+  'settings.claude.remove': 'Remover',
+  'settings.claude.saved': 'Chave salva.',
+  'settings.claude.removed': 'Chave removida.',
+  'settings.claude.error': 'Não foi possível salvar a chave. Tente de novo.',
 };
 
 export const MESSAGES: Record<Lang, Record<MessageKey, string>> = {

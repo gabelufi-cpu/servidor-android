@@ -1,4 +1,3 @@
-import { apiFetch } from './apiBridge';
 /**
  * LOCUS COERULEUS (LC) v1.0
  * Norepinephrine system. Arousal & explore/exploit tradeoff.
@@ -7,12 +6,12 @@ import { apiFetch } from './apiBridge';
  */
 
 import type { LocusCoeruleusAnalysis, EmotionalStateValues, NeurotransmitterState } from '../types';
+import { llmFetch, LLM_CHAT } from './llm';
 
 
 export const processLocusCoeruleus = async (
   message: string,
   currentEmotions: EmotionalStateValues,
-  groqKey: string,
   nc?: NeurotransmitterState
 ): Promise<LocusCoeruleusAnalysis> => {
   const fallback: LocusCoeruleusAnalysis = {
@@ -20,7 +19,6 @@ export const processLocusCoeruleus = async (
     arousalState: 'ALERT', exploitMode: false,
     attentionNarrowing: 20, stressReactivity: 35, impact: {}
   };
-  if (!groqKey) return fallback;
 
   const neLevel = nc?.norepinephrine ?? 45;
   const cortisolLevel = nc?.cortisol ?? 30;
@@ -52,9 +50,9 @@ YANIT (sadece JSON):
 }`;
 
   try {
-    const resp = await apiFetch('https://api.groq.com/openai/v1/chat/completions', {
+    const resp = await llmFetch(LLM_CHAT, {
       method: 'POST',
-      headers: { 'Authorization': `Bearer ${groqKey}`, 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         model: 'openai/gpt-oss-safeguard-20b',
         messages: [

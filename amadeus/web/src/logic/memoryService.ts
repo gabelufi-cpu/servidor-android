@@ -2,25 +2,18 @@
  * AMADEUS MEMORY SYNTHESIS ENGINE v2.1
  * ======================================
  * Konuşmaları Kurisu'nun birinci şahıs episodik anılarına dönüştürür.
- * Model: gemini-flash-latest
+ * Model: Claude (via the Amadeus central)
  */
 
-import { apiFetch } from './apiBridge';
-import { Type } from '@google/genai';
+import { llmFetch, LLM_CHAT } from './llm';
 import type { SynthesizedMemory, Conversation, NeuralNetworkState } from '../types';
 import { Sender } from '../types';
 
 export const synthesizeMemory = async (
   conversation: Conversation,
   username: string,
-  apiKey: string,
   neuralState?: NeuralNetworkState
 ): Promise<Omit<SynthesizedMemory, 'id' | 'timestamp'> | null> => {
-
-  if (!apiKey?.trim()) {
-    console.error('Memory Synthesis: No API key.');
-    return null;
-  }
 
   const recentMessages = conversation.messages.slice(-18);
   if (recentMessages.length === 0 ||
@@ -43,52 +36,27 @@ export const synthesizeMemory = async (
   const systemInstruction = `SEN MAKİSE KURİSU'sun — birinci şahıs perspektifinden konuşmayı sentezle.
 Tsundere kişilik, bilimsel bakış, duygusal derinlik. Strict JSON yanıt.${neuralContext}`;
 
-  const schema = {
-    type: Type.OBJECT,
-    properties: {
-      title:      { type: Type.STRING },
-      summary:    { type: Type.STRING },
-      intensity:  { type: Type.NUMBER },
-      contextTags:{ type: Type.ARRAY, items: { type: Type.STRING } },
-      peakMoments:{ type: Type.ARRAY, items: { type: Type.OBJECT, properties: {
-        messageIndex: { type: Type.NUMBER },
-        emotion:      { type: Type.STRING },
-        description:  { type: Type.STRING }
-      }}},
-      extractedNodes: { type: Type.ARRAY, items: { type: Type.STRING } },
-      emotionalSnapshot: { type: Type.OBJECT, properties: {
-        warmth:    { type: Type.NUMBER },
-        annoyance: { type: Type.NUMBER },
-        curiosity: { type: Type.NUMBER },
-        trust:     { type: Type.NUMBER }
-      }}
-    },
-    required: ['title', 'summary', 'intensity', 'contextTags', 'extractedNodes']
-  };
 
   try {
-    const geminiEndpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`;
-    const geminiResp = await apiFetch(geminiEndpoint, {
-      method:  'POST',
-      headers: { 'Content-Type': 'application/json' },
+    const resp = await llmFetch(LLM_CHAT, {
+      method: 'POST',
       body: JSON.stringify({
-        system_instruction: { parts: [{ text: systemInstruction }] },
-        contents: [{ role: 'user', parts: [{ text: 'Konuşma:\n' + transcript }] }],
-        generationConfig: {
-          responseMimeType: 'application/json',
-          responseSchema: schema,
-          temperature: 0.45,
-          maxOutputTokens: 1000,
-        }
-      })
+        messages: [
+          { role: 'system', content: systemInstruction },
+          { role: 'user', content: 'Konuşma:\n' + transcript },
+        ],
+        response_format: { type: 'json_object' },
+        temperature: 0.45,
+        max_tokens: 1000,
+      }),
     });
 
-    if (!geminiResp.ok) {
-      const errBody = await geminiResp.text();
-      throw new Error(`Gemini ${geminiResp.status}: ${errBody.slice(0,200)}`);
+    if (!resp.ok) {
+      const errBody = await resp.text();
+      throw new Error(`Claude ${resp.status}: ${errBody.slice(0,200)}`);
     }
-    const geminiData = await geminiResp.json();
-    const text = geminiData?.candidates?.[0]?.content?.parts?.[0]?.text;
+    const data = await resp.json();
+    const text = data?.choices?.[0]?.message?.content;
     if (!text) throw new Error('Empty response');
     const result = JSON.parse(text.trim());
     if (result.intensity !== undefined)

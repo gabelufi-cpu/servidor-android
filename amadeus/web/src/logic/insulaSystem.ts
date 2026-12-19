@@ -1,4 +1,3 @@
-import { apiFetch } from './apiBridge';
 /**
  * INSULA SYSTEM v3.0
  * ====================
@@ -20,6 +19,7 @@ import { apiFetch } from './apiBridge';
  */
 
 import type { InsulaAnalysis, EmotionalStateValues, Message, NeurotransmitterState } from '../types';
+import { llmFetch, LLM_CHAT } from './llm';
 
 
 export const processInsula = async (
@@ -27,7 +27,6 @@ export const processInsula = async (
   currentEmotions: EmotionalStateValues,
   history: Message[],
   activeNodes: string[],
-  groqKey: string,
   nc?: NeurotransmitterState
 ): Promise<InsulaAnalysis> => {
   const fallback: InsulaAnalysis = {
@@ -35,7 +34,6 @@ export const processInsula = async (
     shameTriggered: false, disgustScore: 0, physicalSensation: 'Sakin — interoceptif sessizlik',
     impact: {}
   };
-  if (!groqKey) return fallback;
 
   const neLevel = nc?.norepinephrine ?? 45;
 
@@ -71,9 +69,9 @@ YANIT (sadece JSON):
 }`;
 
   try {
-    const resp = await apiFetch('https://api.groq.com/openai/v1/chat/completions', {
+    const resp = await llmFetch(LLM_CHAT, {
       method: 'POST',
-      headers: { 'Authorization': `Bearer ${groqKey}`, 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         model: 'openai/gpt-oss-safeguard-20b',
         messages: [

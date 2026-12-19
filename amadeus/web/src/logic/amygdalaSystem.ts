@@ -1,4 +1,3 @@
-import { apiFetch } from './apiBridge';
 /**
  * AMYGDALA SYSTEM v3.0
  * ======================
@@ -23,6 +22,7 @@ import { apiFetch } from './apiBridge';
  */
 
 import type { AmygdalaAnalysis, EmotionalStateValues, NeurotransmitterState, SomaticMarker } from '../types';
+import { llmFetch, LLM_CHAT } from './llm';
 
 
 // Conditioned fear triggers (low-road automatic responses)
@@ -46,7 +46,6 @@ export const processAmygdala = async (
   message: string,
   currentEmotions: EmotionalStateValues,
   history: string[],
-  groqKey: string,
   nc?: NeurotransmitterState
 ): Promise<ExtendedAmygdalaAnalysis> => {
   const fallback: ExtendedAmygdalaAnalysis = {
@@ -57,7 +56,6 @@ export const processAmygdala = async (
     somaticMarkers: [],
     valenceVector: { approach: 30, avoid: 10, freeze: 5 }
   };
-  if (!groqKey) return fallback;
 
   // Low-road: check fear-conditioned patterns BEFORE Groq (fast, automatic)
   const autoMarkers: SomaticMarker[] = [];
@@ -128,9 +126,9 @@ YANIT (sadece JSON):
 }`;
 
   try {
-    const resp = await apiFetch('https://api.groq.com/openai/v1/chat/completions', {
+    const resp = await llmFetch(LLM_CHAT, {
       method: 'POST',
-      headers: { 'Authorization': `Bearer ${groqKey}`, 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         model: 'openai/gpt-oss-safeguard-20b',
         messages: [

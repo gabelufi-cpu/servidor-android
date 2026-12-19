@@ -9,9 +9,6 @@ export interface UserBrain {
     music: MusicSettings;
     memories: SynthesizedMemory[];
     lastLimbicState?: LimbicAnalysis | null;
-    apiKey: string;
-    groqKey?: string;
-    groqKey2?: string;
     lastSeen: number;
 }
 

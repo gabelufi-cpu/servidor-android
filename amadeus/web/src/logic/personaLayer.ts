@@ -1,4 +1,3 @@
-import { apiFetch } from './apiBridge';
 /**
  * PERSONA LAYER (Token Compression Gate) v1.0
  * =============================================
@@ -16,8 +15,9 @@ import type {
   EmotionalStateValues, AmygdalaAnalysis, ACCAnalysis, LimbicAnalysis,
   TPJAnalysis, NeurotransmitterState, DMNAnalysis, BasalGangliaAnalysis
 } from '../types';
+import { llmFetch, LLM_CHAT } from './llm';
 
-const GROQ_URL     = 'https://api.groq.com/openai/v1/chat/completions';
+const GROQ_URL     = LLM_CHAT;
 const PERSONA_MODEL = 'llama-3.1-8b-instant';
 
 export interface PersonaCompression {
@@ -29,7 +29,6 @@ export interface PersonaCompression {
 }
 
 export const compressViaPersonaLayer = async (
-  groqKey: string,
   emotions: EmotionalStateValues,
   nc: NeurotransmitterState,
   amygdala: AmygdalaAnalysis,
@@ -51,7 +50,6 @@ export const compressViaPersonaLayer = async (
     bodySignal: 'Nötr'
   };
 
-  if (!groqKey) return fallback;
 
   const rawData = [
     `DA:${nc.dopamine.toFixed(0)} 5HT:${nc.serotonin.toFixed(0)} NE:${nc.norepinephrine.toFixed(0)} Cort:${nc.cortisol.toFixed(0)}`,
@@ -79,10 +77,9 @@ Format:
 }`;
 
   try {
-    const resp = await apiFetch(GROQ_URL, {
+    const resp = await llmFetch(GROQ_URL, {
       method: 'POST',
       headers: {
-        'Authorization': `Bearer ${groqKey}`,
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({

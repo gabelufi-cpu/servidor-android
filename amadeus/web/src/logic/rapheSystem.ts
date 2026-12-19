@@ -1,4 +1,3 @@
-import { apiFetch } from './apiBridge';
 /**
  * RAPHE NUCLEI v1.0
  * Serotonin system. Mood floor, impulse control, social pain sensitivity.
@@ -6,12 +5,12 @@ import { apiFetch } from './apiBridge';
  */
 
 import type { RapheNucleiAnalysis, EmotionalStateValues, NeurotransmitterState } from '../types';
+import { llmFetch, LLM_CHAT } from './llm';
 
 
 export const processRapheNuclei = async (
   message: string,
   currentEmotions: EmotionalStateValues,
-  groqKey: string,
   nc?: NeurotransmitterState
 ): Promise<RapheNucleiAnalysis> => {
   const fallback: RapheNucleiAnalysis = {
@@ -19,7 +18,6 @@ export const processRapheNuclei = async (
     moodFloor: 40, impulseThreshold: 55,
     ruminationRisk: 25, socialPainSensitivity: 35, impact: {}
   };
-  if (!groqKey) return fallback;
 
   const serotoninLevel = nc?.serotonin ?? 48;
   const oxytocinLevel = nc?.oxytocin ?? 25;
@@ -48,9 +46,9 @@ YANIT (sadece JSON):
 }`;
 
   try {
-    const resp = await apiFetch('https://api.groq.com/openai/v1/chat/completions', {
+    const resp = await llmFetch(LLM_CHAT, {
       method: 'POST',
-      headers: { 'Authorization': `Bearer ${groqKey}`, 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         model: 'openai/gpt-oss-safeguard-20b',
         messages: [

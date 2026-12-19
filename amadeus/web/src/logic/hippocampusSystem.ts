@@ -1,4 +1,3 @@
-import { apiFetch } from './apiBridge';
 /**
  * HIPPOCAMPUS SYSTEM v3.0
  * ========================
@@ -21,6 +20,7 @@ import { apiFetch } from './apiBridge';
  */
 
 import type { HippocampusAnalysis, SynthesizedMemory, NeurotransmitterState } from '../types';
+import { llmFetch, LLM_CHAT } from './llm';
 
 
 export interface ExtendedHippocampusAnalysis extends HippocampusAnalysis {
@@ -38,7 +38,6 @@ export const processHippocampus = async (
   message: string,
   memories: SynthesizedMemory[],
   activeNodes: string[],
-  groqKey: string,
   nc?: NeurotransmitterState
 ): Promise<ExtendedHippocampusAnalysis> => {
   const fallback: ExtendedHippocampusAnalysis = {
@@ -56,7 +55,7 @@ export const processHippocampus = async (
     acetylcholineInfluence: 'Standart'
   };
 
-  if (!groqKey || memories.length === 0) return fallback;
+  if (memories.length === 0) return fallback;
 
   const achLevel = nc?.acetylcholine ?? 60;
   const cortisolLevel = nc?.cortisol ?? 30;
@@ -118,9 +117,9 @@ YANIT (sadece JSON):
 }`;
 
   try {
-    const resp = await apiFetch('https://api.groq.com/openai/v1/chat/completions', {
+    const resp = await llmFetch(LLM_CHAT, {
       method: 'POST',
-      headers: { 'Authorization': `Bearer ${groqKey}`, 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         model: 'llama-3.3-70b-versatile',
         messages: [

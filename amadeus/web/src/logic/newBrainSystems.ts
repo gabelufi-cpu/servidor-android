@@ -11,13 +11,13 @@
  */
 
 import type { BasalGangliaAnalysis, EmotionalStateValues, NeurotransmitterState } from '../types';
+import { llmFetch, LLM_CHAT } from './llm';
 
 const FAST_MODEL = 'llama-3.1-8b-instant';
 
 export const processBasalGanglia = async (
   message: string,
   currentEmotions: EmotionalStateValues,
-  groqKey: string,
   nc?: NeurotransmitterState,
   previousRewardPrediction?: number
 ): Promise<BasalGangliaAnalysis> => {
@@ -28,7 +28,6 @@ export const processBasalGanglia = async (
     striatalTone: 'BALANCED',
     impact: {}
   };
-  if (!groqKey) return fallback;
 
   const dopamineLevel = nc?.dopamine ?? 52;
   const prevPrediction = previousRewardPrediction ?? 50;
@@ -59,9 +58,9 @@ YANIT (sadece JSON):
 }`;
 
   try {
-    const resp = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+    const resp = await llmFetch(LLM_CHAT, {
       method: 'POST',
-      headers: { 'Authorization': `Bearer ${groqKey}`, 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         model: FAST_MODEL,
         messages: [
@@ -96,7 +95,6 @@ import type { VTAAnalysis } from '../types';
 export const processVTA = async (
   message: string,
   currentEmotions: EmotionalStateValues,
-  groqKey: string,
   nc?: NeurotransmitterState
 ): Promise<VTAAnalysis> => {
   const fallback: VTAAnalysis = {
@@ -105,7 +103,6 @@ export const processVTA = async (
     rewardSalience: 30, anhedoniaRisk: 15,
     motivationalVector: 'EXPLORE', impact: {}
   };
-  if (!groqKey) return fallback;
 
   const serotoninLevel = nc?.serotonin ?? 48;
   const dopamineLevel = nc?.dopamine ?? 52;
@@ -135,9 +132,9 @@ YANIT (sadece JSON):
 }`;
 
   try {
-    const resp = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+    const resp = await llmFetch(LLM_CHAT, {
       method: 'POST',
-      headers: { 'Authorization': `Bearer ${groqKey}`, 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         model: FAST_MODEL,
         messages: [
@@ -174,7 +171,6 @@ import type { LocusCoeruleusAnalysis } from '../types';
 export const processLocusCoeruleus = async (
   message: string,
   currentEmotions: EmotionalStateValues,
-  groqKey: string,
   nc?: NeurotransmitterState
 ): Promise<LocusCoeruleusAnalysis> => {
   const fallback: LocusCoeruleusAnalysis = {
@@ -183,7 +179,6 @@ export const processLocusCoeruleus = async (
     attentionNarrowing: 20, stressReactivity: 35,
     impact: {}
   };
-  if (!groqKey) return fallback;
 
   const neLevel = nc?.norepinephrine ?? 45;
   const cortisolLevel = nc?.cortisol ?? 30;
@@ -215,9 +210,9 @@ YANIT (sadece JSON):
 }`;
 
   try {
-    const resp = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+    const resp = await llmFetch(LLM_CHAT, {
       method: 'POST',
-      headers: { 'Authorization': `Bearer ${groqKey}`, 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         model: FAST_MODEL,
         messages: [
@@ -251,7 +246,6 @@ import type { RapheNucleiAnalysis } from '../types';
 export const processRapheNuclei = async (
   message: string,
   currentEmotions: EmotionalStateValues,
-  groqKey: string,
   nc?: NeurotransmitterState
 ): Promise<RapheNucleiAnalysis> => {
   const fallback: RapheNucleiAnalysis = {
@@ -260,7 +254,6 @@ export const processRapheNuclei = async (
     ruminationRisk: 25, socialPainSensitivity: 35,
     impact: {}
   };
-  if (!groqKey) return fallback;
 
   const serotoninLevel = nc?.serotonin ?? 48;
   const oxytocinLevel = nc?.oxytocin ?? 25;
@@ -291,9 +284,9 @@ YANIT (sadece JSON):
 }`;
 
   try {
-    const resp = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+    const resp = await llmFetch(LLM_CHAT, {
       method: 'POST',
-      headers: { 'Authorization': `Bearer ${groqKey}`, 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         model: FAST_MODEL,
         messages: [
@@ -339,7 +332,6 @@ export const processDMN = async (
   message: string,
   currentEmotions: EmotionalStateValues,
   activeNodes: string[],
-  groqKey: string,
   nc?: NeurotransmitterState
 ): Promise<DMNAnalysis> => {
   const fallback: DMNAnalysis = {
@@ -350,7 +342,6 @@ export const processDMN = async (
     narrativeIdentityShift: 0,
     dmnTaskBalance: 'TASK_DOMINANT'
   };
-  if (!groqKey) return fallback;
 
   const identityActive = activeNodes.includes('IDENTITY') || activeNodes.includes('EXISTENCE');
   const memoryActive   = activeNodes.includes('MEMORY_TRAUMA') || activeNodes.includes('REGRET');
@@ -386,9 +377,9 @@ YANIT (sadece JSON):
 }`;
 
   try {
-    const resp = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+    const resp = await llmFetch(LLM_CHAT, {
       method: 'POST',
-      headers: { 'Authorization': `Bearer ${groqKey}`, 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         model: FAST_MODEL,
         messages: [

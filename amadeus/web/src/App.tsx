@@ -1,5 +1,4 @@
 
-import { GoogleGenAI } from '@google/genai';
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import type { 
   Message, PersonalitySettings, Conversation, UserProfile, EmotionalStateValues, 
@@ -41,9 +40,6 @@ type EndingType = 'RED' | 'BLUE' | 'NORMAL' | null;
 
 const App: React.FC = () => {
   const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
-  const [sessionApiKey, setSessionApiKey] = useState<string>(localStorage.getItem('amadeus-gemini-key') || '');
-  const [sessionGroqKey, setSessionGroqKey] = useState<string>(localStorage.getItem('amadeus-groq-key') || '');
-  const [sessionGroqKey2, setSessionGroqKey2] = useState<string>(localStorage.getItem('amadeus-groq-key2') || '');
   const [showSplash, setShowSplash] = useState<boolean>(true); 
   const [activeEnding, setActiveEnding] = useState<EndingType>(null); 
   const [conversations, setConversations] = useState<Conversation[]>([]);
@@ -152,9 +148,6 @@ const App: React.FC = () => {
         tts: ttsSettings,
         music: musicSettings,
         memories,
-        apiKey: sessionApiKey,
-        groqKey: sessionGroqKey,
-        groqKey2: sessionGroqKey2,
         lastSeen: Date.now()
     };
     await dbService.saveBrain(brain);
@@ -171,13 +164,13 @@ const App: React.FC = () => {
       );
       saveOfflineSnapshot(snap);
     }
-  }, [userProfile, conversations, personalitySettings, ttsSettings, musicSettings, memories, sessionApiKey, sessionGroqKey, sessionGroqKey2, activeEnding]);
+  }, [userProfile, conversations, personalitySettings, ttsSettings, musicSettings, memories, activeEnding]);
 
   useEffect(() => {
     if (isInitialLoad.current) return;
     const timer = setTimeout(syncBrainWithDB, 1000);
     return () => clearTimeout(timer);
-  }, [conversations, personalitySettings, ttsSettings, musicSettings, memories, sessionApiKey, sessionGroqKey, sessionGroqKey2, syncBrainWithDB]);
+  }, [conversations, personalitySettings, ttsSettings, musicSettings, memories, syncBrainWithDB]);
 
   const calculatePurposeCores = (emotions: EmotionalStateValues): PurposeCores => {
       const sync = (emotions.trust * 0.4 + emotions.warmth * 0.4 + emotions.playfulness * 0.2);
@@ -212,12 +205,7 @@ const App: React.FC = () => {
         setTtsSettings(brain.tts);
         setMusicSettings(brain.music);
         setMemories(brain.memories);
-        setSessionApiKey(brain.apiKey || '');
-        setSessionGroqKey(brain.groqKey || '');
-        setSessionGroqKey2(brain.groqKey2 || '');
         if (brain.conversations.length > 0) setActiveConversationId(brain.conversations[0].id);
-    } else {
-        setSessionApiKey('');
     }
     setUserProfile(profile);
     isInitialLoad.current = false;
@@ -276,10 +264,7 @@ const App: React.FC = () => {
             currentEmotions, 
             memories, 
             updatedNeuralNetwork, 
-            imageDataUrl,
-            sessionGroqKey,
-            sessionApiKey,
-            sessionGroqKey2
+            imageDataUrl
         );
 
         if (!cognition) throw new Error("Cognitive Link Failed");
@@ -424,7 +409,7 @@ const App: React.FC = () => {
     if (!convo || !userProfile) return;
     setSynthesizingId(id);
     try {
-      const result = await synthesizeMemory(convo, userProfile.name, sessionApiKey);
+      const result = await synthesizeMemory(convo, userProfile.name);
       if (result) {
         setMemories(prev => [{ ...result, id: Date.now().toString(), timestamp: Date.now(), emotionalSnapshot: convo.amadeusState.emotionalState }, ...prev]);
         playSound('ok');
@@ -502,7 +487,7 @@ const App: React.FC = () => {
           />
         )}
         {isLogsOpen && <CognitiveLogPanel logs={cognitiveLogs} onClose={() => setIsLogsOpen(false)} />}
-        {isSettingsOpen && <SettingsPanel currentSettings={personalitySettings} currentTtsSettings={ttsSettings} currentMusicSettings={musicSettings} currentApiKey={sessionApiKey} currentGroqKey={sessionGroqKey} currentGroqKey2={sessionGroqKey2} onSave={(p, t, m, key, groq, groq2) => { setPersonalitySettings(p); setTtsSettings(t); setMusicSettings(m); if (key) { setSessionApiKey(key); localStorage.setItem('amadeus-gemini-key', key); } if (groq !== undefined) { setSessionGroqKey(groq); localStorage.setItem('amadeus-groq-key', groq); } if (groq2 !== undefined) { setSessionGroqKey2(groq2); localStorage.setItem('amadeus-groq-key2', groq2); } setIsSettingsOpen(false); }} onClose={() => setIsSettingsOpen(false)} voices={voices} onTestVoice={(o) => speak("Signal testing.", o)} onExport={() => {}} onImport={() => {}} />}
+        {isSettingsOpen && <SettingsPanel currentSettings={personalitySettings} currentTtsSettings={ttsSettings} currentMusicSettings={musicSettings} onSave={(p, t, m) => { setPersonalitySettings(p); setTtsSettings(t); setMusicSettings(m); setIsSettingsOpen(false); }} onClose={() => setIsSettingsOpen(false)} voices={voices} onTestVoice={(o) => speak("Signal testing.", o)} onExport={() => {}} onImport={() => {}} />}
         {isKurisuProfileOpen && <KurisuProfilePanel onClose={() => setIsKurisuProfileOpen(false)} />}
         {isMemoriesOpen && <MemoryArchivePanel isOpen={isMemoriesOpen} memories={memories} onClose={() => setIsMemoriesOpen(false)} />}
         {isAboutOpen && <AboutPanel onClose={() => setIsAboutOpen(false)} />}

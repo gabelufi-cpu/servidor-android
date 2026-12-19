@@ -1,4 +1,3 @@
-import { apiFetch } from './apiBridge';
 /**
  * PREFRONTAL CORTEX (PFC) v3.0
  * ================================
@@ -29,6 +28,7 @@ import type {
   TPJAnalysis, ACCAnalysis, OFCAnalysis, EmotionalStateValues,
   LimbicAnalysis, Message, HippocampusAnalysis, NeurotransmitterState
 } from '../types';
+import { llmFetch, LLM_CHAT } from './llm';
 
 
 export const processPFC = async (
@@ -44,7 +44,6 @@ export const processPFC = async (
     hippocampus: HippocampusAnalysis;
   },
   currentEmotions: EmotionalStateValues,
-  groqKey: string,
   nc?: NeurotransmitterState
 ): Promise<PFCAnalysis> => {
   const fallback: PFCAnalysis = {
@@ -53,7 +52,6 @@ export const processPFC = async (
     integratedEmotionalDelta: {},
     executiveAction: 'DEFAULT'
   };
-  if (!groqKey) return fallback;
 
   const cortisolLevel = nc?.cortisol ?? 30;
   const dopamineLevel = nc?.dopamine ?? 52;
@@ -113,9 +111,9 @@ YANIT (sadece JSON):
 }`;
 
   try {
-    const resp = await apiFetch('https://api.groq.com/openai/v1/chat/completions', {
+    const resp = await llmFetch(LLM_CHAT, {
       method: 'POST',
-      headers: { 'Authorization': `Bearer ${groqKey}`, 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         model: 'openai/gpt-oss-120b',
         messages: [

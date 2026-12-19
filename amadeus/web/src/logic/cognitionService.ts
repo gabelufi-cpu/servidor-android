@@ -54,10 +54,10 @@ import {
   processBiologicalMechanisms, createInitialBiologicalState,
   type BiologicalState, type BioMechanismOutput
 } from './biologicalMechanisms';
+import { llmFetch, LLM_CHAT, LLM_CHAT_MAIN } from './llm';
 
 // ─── Config ───────────────────────────────────────────────────────────────
-const GEMINI_MODEL = 'gemini-3.1-flash-lite-preview';
-const GROQ_URL     = 'https://api.groq.com/openai/v1/chat/completions';
+const GROQ_URL     = LLM_CHAT;
 const FILTER_MODEL = 'qwen/qwen3-32b';
 
 // ─── Tüm geçerli modül ID'leri ────────────────────────────────────────────
@@ -175,7 +175,6 @@ const buildDominantReport = (
 
 // ─── GROQ DOMINANT MODULE FILTER ─────────────────────────────────────────
 const filterDominantModules = async (
-  groqKey: string,
   message: string,
   emotions: EmotionalStateValues,
   nc: NeurotransmitterState,
@@ -206,9 +205,9 @@ MODÜL ÇIKTILARI:
 ${compactSummary}`;
 
   try {
-    const resp = await apiFetch(GROQ_URL, {
+    const resp = await llmFetch(GROQ_URL, {
       method: 'POST',
-      headers: { 'Authorization': `Bearer ${groqKey}`, 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         model: FILTER_MODEL,
         messages: [
@@ -269,7 +268,6 @@ ${compactSummary}`;
 
 // ─── GROQ MEMORY FILTER ──────────────────────────────────────────────────
 const filterRelevantMemories = async (
-  groqKey: string,
   message: string,
   memories: SynthesizedMemory[],
   hippocampus: HippocampusAnalysis,
@@ -307,9 +305,9 @@ ANI ARŞİVİ:
 ${JSON.stringify(memIndex)}`;
 
   try {
-    const resp = await apiFetch(GROQ_URL, {
+    const resp = await llmFetch(GROQ_URL, {
       method: 'POST',
-      headers: { 'Authorization': `Bearer ${groqKey}`, 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         model: FILTER_MODEL,
         messages: [
@@ -375,13 +373,7 @@ export const processFullCognition = async (
   memories: SynthesizedMemory[],
   neuralState: NeuralNetworkState,
   imageDataUrl?: string,
-  groqKey?: string,
-  geminiKey?: string,
-  groqKey2?: string
 ): Promise<UnifiedCognitionResult | null> => {
-
-  const apiKey = geminiKey?.trim() ?? '';
-  if (!apiKey) { console.error('Cognition: No Gemini API key.'); return null; }
 
   // ── 1. Nörokimya ──────────────────────────────────────────────────
   const nc = emotionsToNeurochemistry(currentEmotions, AMADEUS_BASELINE_NEUROCHEMISTRY);
@@ -414,37 +406,33 @@ export const processFullCognition = async (
   let raphe        = FB.raphe();
   let dmn          = FB.dmn();
 
-  const keyA = groqKey?.trim()  ? groqKey  : undefined;
-  const keyB = groqKey2?.trim() ? groqKey2 : keyA;
-
-  if (keyA) {
+  {
     // Dalga 1 — KEY A: Thalamus, Amygdala, LC, Raphe, VTA
     [thalamus, amygdala, lc, raphe, vta] = await Promise.all([
-      safe(processThalamus(message, modulatedEmotions, history, activeNodeLabels, keyA, nc),  FB.thalamus, 'Thalamus'),
-      safe(processAmygdala(message, modulatedEmotions, historyTexts, keyA, nc),               FB.amygdala, 'Amygdala'),
-      safe(processLocusCoeruleus(message, modulatedEmotions, keyA, nc),                       FB.lc,       'LC'),
-      safe(processRapheNuclei(message, modulatedEmotions, keyA, nc),                          FB.raphe,    'Raphe'),
-      safe(processVTA(message, modulatedEmotions, keyA, nc),                                  FB.vta,      'VTA'),
+      safe(processThalamus(message, modulatedEmotions, history, activeNodeLabels, nc),  FB.thalamus, 'Thalamus'),
+      safe(processAmygdala(message, modulatedEmotions, historyTexts, nc),               FB.amygdala, 'Amygdala'),
+      safe(processLocusCoeruleus(message, modulatedEmotions, nc),                       FB.lc,       'LC'),
+      safe(processRapheNuclei(message, modulatedEmotions, nc),                          FB.raphe,    'Raphe'),
+      safe(processVTA(message, modulatedEmotions, nc),                                  FB.vta,      'VTA'),
     ]);
 
     // Dalga 2 — KEY B: Hippocampus, Insula, TPJ, OFC, BasalGanglia
-    const kb = keyB!;
-    [hippocampus, insula, tpj, ofc, basalGanglia] = await Promise.all([
-      safe(processHippocampus(message, memories, activeNodeLabels, kb, nc),              FB.hippocampus,  'Hippocampus'),
-      safe(processInsula(message, modulatedEmotions, history, activeNodeLabels, kb, nc), FB.insula,       'Insula'),
-      safe(processTPJ(message, modulatedEmotions, history, activeNodeLabels, kb, nc),    FB.tpj,          'TPJ'),
-      safe(processOFC(message, modulatedEmotions, history, kb, nc),                      FB.ofc,          'OFC'),
-      safe(processBasalGanglia(message, modulatedEmotions, kb, nc),                      FB.basalGanglia, 'BG'),
+        [hippocampus, insula, tpj, ofc, basalGanglia] = await Promise.all([
+      safe(processHippocampus(message, memories, activeNodeLabels, nc),              FB.hippocampus,  'Hippocampus'),
+      safe(processInsula(message, modulatedEmotions, history, activeNodeLabels, nc), FB.insula,       'Insula'),
+      safe(processTPJ(message, modulatedEmotions, history, activeNodeLabels, nc),    FB.tpj,          'TPJ'),
+      safe(processOFC(message, modulatedEmotions, history, nc),                      FB.ofc,          'OFC'),
+      safe(processBasalGanglia(message, modulatedEmotions, nc),                      FB.basalGanglia, 'BG'),
     ]);
 
     // Dalga 3 — ACC (KEY A), Limbic (KEY B)
     [acc, limbic] = await Promise.all([
-      safe(processACC(message, modulatedEmotions, history, activeNodeLabels, keyA, nc),                 FB.acc,    'ACC'),
-      safe(processLimbicSystem(message, null, modulatedEmotions, history, activeNodeLabels, keyB!, nc), FB.limbic, 'Limbic'),
+      safe(processACC(message, modulatedEmotions, history, activeNodeLabels, nc),                 FB.acc,    'ACC'),
+      safe(processLimbicSystem(message, null, modulatedEmotions, history, activeNodeLabels, nc), FB.limbic, 'Limbic'),
     ]);
 
     // Dalga 4 — DMN (KEY B)
-    dmn = await safe(processDMN(message, modulatedEmotions, activeNodeLabels, keyB!, nc), FB.dmn, 'DMN');
+    dmn = await safe(processDMN(message, modulatedEmotions, activeNodeLabels, nc), FB.dmn, 'DMN');
   }
 
   // ── 3b. Biyolojik mekanizmalar ────────────────────────────────────
@@ -479,13 +467,13 @@ export const processFullCognition = async (
   let dominantReport:    string             = buildDominantReport([...ALL_MODULE_IDS], allModules);
   let filteredMemories:  SynthesizedMemory[] = memories.slice(0, 3);
 
-  if (keyA) {
+  {
     [
       { dominantIds, dominantReport },
       filteredMemories
     ] = await Promise.all([
-      filterDominantModules(keyA, message, modulatedEmotions, nc, allModules),
-      filterRelevantMemories(keyA, message, memories, hippocampus),
+      filterDominantModules(message, modulatedEmotions, nc, allModules),
+      filterRelevantMemories(message, memories, hippocampus),
     ]);
   }
 
@@ -572,33 +560,33 @@ KURALLAR:
    [TERMINATE_NORMAL]: YALNIZCA kullanıcı açıkça veda ettiğinde. Başka durumlarda nadiren kullanabilirsin.`;
 
   try {
-    const parts: any[] = [{ text: message }];
+    let image: { mimeType: string; data: string } | undefined;
     if (imageDataUrl) {
       const [meta, b64] = imageDataUrl.split(',');
-      const mime = meta.match(/:(.*?);/)?.[1] ?? 'image/jpeg';
-      parts.unshift({ inlineData: { mimeType: mime, data: b64 } });
+      image = { mimeType: meta.match(/:(.*?);/)?.[1] ?? 'image/jpeg', data: b64 };
     }
 
-    const geminiEndpoint = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${apiKey}`;
-
-    const respG = await apiFetch(geminiEndpoint, {
+    const respG = await llmFetch(LLM_CHAT_MAIN, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        system_instruction: { parts: [{ text: systemPrompt }] },
-        contents: [{ role: 'user', parts }],
-        generationConfig: { temperature: 0.85, maxOutputTokens: 700 }
-      })
+        messages: [
+          { role: 'system', content: systemPrompt },
+          { role: 'user', content: message },
+        ],
+        temperature: 0.85,
+        max_tokens: 700,
+        image,
+      }),
     });
 
     if (!respG.ok) {
       const errBody = await respG.text();
-      throw new Error(`Gemini ${respG.status}: ${errBody.slice(0, 200)}`);
+      throw new Error(`Claude ${respG.status}: ${errBody.slice(0, 200)}`);
     }
 
-    const dataG   = await respG.json();
-    const rawText = dataG?.candidates?.[0]?.content?.parts?.[0]?.text ?? '';
-    if (!rawText) throw new Error('Gemini returned empty content.');
+    const dataG = await respG.json();
+    const rawText: string = dataG?.choices?.[0]?.message?.content ?? '';
+    if (!rawText) throw new Error('Claude returned empty content.');
 
     // [STATE:{...}] parse
     const stateMatch = rawText.match(/\[STATE:\s*({[\s\S]*?})\]/);
@@ -626,7 +614,7 @@ KURALLAR:
     } as any;
 
   } catch (err) {
-    console.error('Cognition (Gemini) Failure:', err);
+    console.error('Cognition (reply) failure:', err);
     return {
       thalamus, amygdala, ofc, acc, insula, tpj, limbic, hippocampus,
       basalGanglia, vta, lc, raphe, dmn, neurochemistry: nc,

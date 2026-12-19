@@ -1,4 +1,3 @@
-import { apiFetch } from './apiBridge';
 /**
  * LIMBIC SYSTEM v3.0 (Unified)
  * ===============================
@@ -22,6 +21,7 @@ import { apiFetch } from './apiBridge';
 
 import type { LimbicAnalysis, EmotionalStateValues, Message, NeurotransmitterState } from '../types';
 import { Sender } from '../types';
+import { llmFetch, LLM_CHAT } from './llm';
 
 
 export const processLimbicSystem = async (
@@ -30,7 +30,6 @@ export const processLimbicSystem = async (
   currentEmotions: EmotionalStateValues,
   history: Message[],
   activeNodes: string[],
-  groqKey: string,
   nc?: NeurotransmitterState
 ): Promise<LimbicAnalysis> => {
   const fallback: LimbicAnalysis = {
@@ -40,7 +39,6 @@ export const processLimbicSystem = async (
     kurisuInternalConflict: 'Yok',
     rewardAnticipation: 0
   };
-  if (!groqKey) return fallback;
 
   const recentHistory = history.slice(-6)
     .map(m => `${m.sender === Sender.User ? 'U' : 'K'}: ${m.text.slice(0, 100)}`)
@@ -98,9 +96,9 @@ YANIT (sadece JSON):
 }`;
 
   try {
-    const resp = await apiFetch('https://api.groq.com/openai/v1/chat/completions', {
+    const resp = await llmFetch(LLM_CHAT, {
       method: 'POST',
-      headers: { 'Authorization': `Bearer ${groqKey}`, 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         model: 'openai/gpt-oss-safeguard-20b',
         messages: [

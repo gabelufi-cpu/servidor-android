@@ -1,4 +1,3 @@
-import { apiFetch } from './apiBridge';
 /**
  * ANTERIOR CINGULATE CORTEX (ACC) v3.0
  * =======================================
@@ -20,6 +19,7 @@ import { apiFetch } from './apiBridge';
 
 import type { ACCAnalysis, EmotionalStateValues, Message, NeurotransmitterState } from '../types';
 import { Sender } from '../types';
+import { llmFetch, LLM_CHAT } from './llm';
 
 
 export interface ExtendedACCAnalysis extends ACCAnalysis {
@@ -38,7 +38,6 @@ export const processACC = async (
   currentEmotions: EmotionalStateValues,
   history: Message[],
   activeNodes: string[],
-  groqKey: string,
   nc?: NeurotransmitterState
 ): Promise<ExtendedACCAnalysis> => {
   const fallback: ExtendedACCAnalysis = {
@@ -53,7 +52,6 @@ export const processACC = async (
     tsundereConflict: false,
     regulationAttempt: 'NONE'
   };
-  if (!groqKey) return fallback;
 
   const recentHistory = history.slice(-6)
     .map(m => `${m.sender === Sender.User ? 'U' : 'K'}: ${m.text.slice(0, 100)}`)
@@ -108,9 +106,9 @@ YANIT (sadece JSON):
 }`;
 
   try {
-    const resp = await apiFetch('https://api.groq.com/openai/v1/chat/completions', {
+    const resp = await llmFetch(LLM_CHAT, {
       method: 'POST',
-      headers: { 'Authorization': `Bearer ${groqKey}`, 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         model: 'openai/gpt-oss-safeguard-20b',
         messages: [

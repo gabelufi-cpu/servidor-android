@@ -1,15 +1,96 @@
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import type { PersonalitySettings, TtsSettings, MusicSettings } from '../types';
+import { hasAnthropicKey, saveAnthropicKey, removeAnthropicKey } from '../logic/authService';
+import { useI18n } from '../i18n';
+
+// Stores the user's Claude key on the Amadeus server. It is saved on its own,
+// separately from the rest of the settings, and is never shown again after saving.
+const ClaudeKeyField: React.FC = () => {
+  const { t } = useI18n();
+  const [configured, setConfigured] = useState<boolean | null>(null);
+  const [value, setValue] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
+
+  useEffect(() => {
+    hasAnthropicKey().then(setConfigured).catch(() => setConfigured(false));
+  }, []);
+
+  const save = async () => {
+    setBusy(true);
+    setMessage(null);
+    try {
+      await saveAnthropicKey(value.trim());
+      setValue('');
+      setConfigured(true);
+      setMessage(t('settings.claude.saved'));
+    } catch (err) {
+      setMessage(err instanceof Error && err.message ? err.message : t('settings.claude.error'));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const remove = async () => {
+    setBusy(true);
+    setMessage(null);
+    try {
+      await removeAnthropicKey();
+      setConfigured(false);
+      setMessage(t('settings.claude.removed'));
+    } catch (err) {
+      setMessage(err instanceof Error && err.message ? err.message : t('settings.claude.error'));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const status =
+    configured === null ? '…' : configured ? t('settings.claude.configured') : t('settings.claude.not_configured');
+
+  return (
+    <div className="flex flex-col gap-3">
+      <p className="text-[10px] font-orbitron text-amber-400/70 uppercase tracking-widest ml-1">{status}</p>
+      <input
+        type="password"
+        value={value}
+        onChange={(e) => setValue(e.target.value)}
+        placeholder={t('settings.claude.placeholder')}
+        autoComplete="off"
+        className="w-full bg-black/50 border border-amber-900/30 rounded-xl py-3 px-4 text-amber-200 outline-none focus:border-amber-500 transition-all font-roboto-mono text-xs"
+      />
+      <p className="text-[9px] text-amber-700 italic px-1">{t('settings.claude.hint')}</p>
+      <div className="flex gap-3">
+        <button
+          type="button"
+          onClick={save}
+          disabled={busy || !value.trim()}
+          className="flex-grow bg-amber-600/20 border border-amber-500 text-amber-300 py-3 font-orbitron hover:bg-amber-600 hover:text-white transition-all text-xs tracking-widest rounded-lg disabled:opacity-40"
+        >
+          {t('settings.claude.save')}
+        </button>
+        {configured && (
+          <button
+            type="button"
+            onClick={remove}
+            disabled={busy}
+            className="px-6 border border-white/10 text-white/50 hover:text-white font-orbitron text-[10px] uppercase rounded-lg disabled:opacity-40"
+          >
+            {t('settings.claude.remove')}
+          </button>
+        )}
+      </div>
+      {message && <p role="status" className="text-[10px] text-amber-300/80 px-1">{message}</p>}
+    </div>
+  );
+};
 
 interface SettingsPanelProps {
   currentSettings: PersonalitySettings;
   currentTtsSettings: TtsSettings;
   currentMusicSettings: MusicSettings;
-  currentApiKey?: string;
-  currentGroqKey?: string;
-  currentGroqKey2?: string;
-  onSave: (settings: PersonalitySettings, ttsSettings: TtsSettings, musicSettings: MusicSettings, newKey?: string, newGroq?: string, newGroq2?: string) => void;
+  onSave: (settings: PersonalitySettings, ttsSettings: TtsSettings, musicSettings: MusicSettings) => void;
   onClose: () => void;
   voices: SpeechSynthesisVoice[];
   onTestVoice: (options: TtsSettings) => void;
@@ -45,18 +126,15 @@ const AVAILABLE_TRACKS = [
 ];
 
 const SettingsPanel: React.FC<SettingsPanelProps> = ({ 
-    currentSettings, currentTtsSettings, currentMusicSettings, currentApiKey, currentGroqKey, currentGroqKey2, onSave, onClose, voices, onTestVoice
+    currentSettings, currentTtsSettings, currentMusicSettings, onSave, onClose, voices, onTestVoice
 }) => {
   const [settings, setSettings] = useState<PersonalitySettings>(currentSettings);
   const [ttsSettings, setTtsSettings] = useState<TtsSettings>(currentTtsSettings);
   const [musicSettings, setMusicSettings] = useState<MusicSettings>(currentMusicSettings);
-  const [apiKey, setApiKey] = useState(currentApiKey || '');
-  const [groqKey, setGroqKey] = useState(currentGroqKey || '');
-  const [groqKey2, setGroqKey2] = useState(currentGroqKey2 || '');
   const [isFullScreen, setIsFullScreen] = useState(!!document.fullscreenElement);
   
   const handleSave = () => {
-      onSave(settings, ttsSettings, musicSettings, apiKey, groqKey, groqKey2);
+      onSave(settings, ttsSettings, musicSettings);
   };
 
   const handleMusicChange = (field: keyof MusicSettings, value: any) => {
@@ -93,41 +171,7 @@ const SettingsPanel: React.FC<SettingsPanelProps> = ({
                     <div className="h-px flex-grow bg-gradient-to-l from-transparent to-red-500/30"></div>
                 </div>
                 
-                <div className="space-y-4">
-                    <div className="flex flex-col gap-2">
-                        <label className="text-[10px] font-orbitron text-amber-400/60 uppercase tracking-widest ml-1">Gemini API Key — ai.google.dev (Ücretsiz)</label>
-                        <input 
-                            type="password" 
-                            value={apiKey}
-                            onChange={(e) => setApiKey(e.target.value)}
-                            placeholder="Update Neural Link Key..."
-                            className="w-full bg-black/50 border border-amber-900/30 rounded-xl py-3 px-4 text-amber-200 outline-none focus:border-amber-500 transition-all font-roboto-mono text-xs"
-                        />
-                    </div>
-
-                    <div className="flex flex-col gap-2">
-                        <label className="text-[10px] font-orbitron text-cyan-400/60 uppercase tracking-widest ml-1">Groq API Key #1 (Cognitive Lobe A)</label>
-                        <input 
-                            type="password" 
-                            value={groqKey}
-                            onChange={(e) => setGroqKey(e.target.value)}
-                            placeholder="Groq Key 1..."
-                            className="w-full bg-black/50 border border-cyan-900/30 rounded-xl py-3 px-4 text-cyan-200 outline-none focus:border-cyan-500 transition-all font-roboto-mono text-xs"
-                        />
-                    </div>
-
-                    <div className="flex flex-col gap-2">
-                        <label className="text-[10px] font-orbitron text-teal-400/60 uppercase tracking-widest ml-1">Groq API Key #2 (Cognitive Lobe B)</label>
-                        <input 
-                            type="password" 
-                            value={groqKey2}
-                            onChange={(e) => setGroqKey2(e.target.value)}
-                            placeholder="Groq Key 2..."
-                            className="w-full bg-black/50 border border-teal-900/30 rounded-xl py-3 px-4 text-teal-200 outline-none focus:border-teal-500 transition-all font-roboto-mono text-xs"
-                        />
-                        <p className="text-[8px] text-teal-700 italic px-1">İki anahtar ile 13 istek ikiye bölünür — rate limit aşımı önlenir.</p>
-                    </div>
-                </div>
+                <ClaudeKeyField />
             </section>
 
             <section>

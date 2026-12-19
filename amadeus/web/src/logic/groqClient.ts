@@ -1,13 +1,12 @@
-import { apiFetch } from './apiBridge';
+import { llmFetch, LLM_CHAT } from './llm';
 /**
  * GROQ CLIENT — Shared fetch wrapper
  * Handles 429/400 responses gracefully instead of crashing on data.choices[0]
  */
 
-const GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions';
+const GROQ_URL = LLM_CHAT;
 
 export const groqCall = async (
-  groqKey: string,
   model: string,
   systemPrompt: string,
   userContent: string,
@@ -15,10 +14,9 @@ export const groqCall = async (
   temperature = 0.15
 ): Promise<string | null> => {
   try {
-    const resp = await apiFetch(GROQ_URL, {
+    const resp = await llmFetch(GROQ_URL, {
       method: 'POST',
       headers: {
-        'Authorization': `Bearer ${groqKey}`,
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({

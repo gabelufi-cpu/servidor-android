@@ -1,4 +1,3 @@
-import { apiFetch } from './apiBridge';
 /**
  * BASAL GANGLIA SYSTEM v1.0
  * Direct (GO) vs Indirect (NO-GO) pathway.
@@ -6,12 +5,12 @@ import { apiFetch } from './apiBridge';
  */
 
 import type { BasalGangliaAnalysis, EmotionalStateValues, NeurotransmitterState } from '../types';
+import { llmFetch, LLM_CHAT } from './llm';
 
 
 export const processBasalGanglia = async (
   message: string,
   currentEmotions: EmotionalStateValues,
-  groqKey: string,
   nc?: NeurotransmitterState,
   previousRewardPrediction?: number
 ): Promise<BasalGangliaAnalysis> => {
@@ -21,7 +20,6 @@ export const processBasalGanglia = async (
     actionSelected: 'STANDARD_RESPONSE',
     striatalTone: 'BALANCED', impact: {}
   };
-  if (!groqKey) return fallback;
 
   const dopamineLevel = nc?.dopamine ?? 52;
   const prevPrediction = previousRewardPrediction ?? 50;
@@ -51,9 +49,9 @@ YANIT (sadece JSON):
 }`;
 
   try {
-    const resp = await apiFetch('https://api.groq.com/openai/v1/chat/completions', {
+    const resp = await llmFetch(LLM_CHAT, {
       method: 'POST',
-      headers: { 'Authorization': `Bearer ${groqKey}`, 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         model: 'openai/gpt-oss-safeguard-20b',
         messages: [

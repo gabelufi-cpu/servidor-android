@@ -1,4 +1,3 @@
-import { apiFetch } from './apiBridge';
 /**
  * VTA (VENTRAL TEGMENTAL AREA) v1.0
  * Dopamine source. Phasic burst / tonic / pause firing modes.
@@ -6,12 +5,12 @@ import { apiFetch } from './apiBridge';
  */
 
 import type { VTAAnalysis, EmotionalStateValues, NeurotransmitterState } from '../types';
+import { llmFetch, LLM_CHAT } from './llm';
 
 
 export const processVTA = async (
   message: string,
   currentEmotions: EmotionalStateValues,
-  groqKey: string,
   nc?: NeurotransmitterState
 ): Promise<VTAAnalysis> => {
   const fallback: VTAAnalysis = {
@@ -20,7 +19,6 @@ export const processVTA = async (
     rewardSalience: 30, anhedoniaRisk: 15,
     motivationalVector: 'EXPLORE', impact: {}
   };
-  if (!groqKey) return fallback;
 
   const dopamineLevel = nc?.dopamine ?? 52;
   const serotoninLevel = nc?.serotonin ?? 48;
@@ -49,9 +47,9 @@ YANIT (sadece JSON):
 }`;
 
   try {
-    const resp = await apiFetch('https://api.groq.com/openai/v1/chat/completions', {
+    const resp = await llmFetch(LLM_CHAT, {
       method: 'POST',
-      headers: { 'Authorization': `Bearer ${groqKey}`, 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         model: 'openai/gpt-oss-safeguard-20b',
         messages: [
