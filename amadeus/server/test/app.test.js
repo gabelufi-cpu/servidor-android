@@ -32,10 +32,11 @@ async function startServer(fetchImpl) {
   return { db, masterKey, server, base };
 }
 
-async function call(base, method, path, { body, cookie } = {}) {
+async function call(base, method, path, { body, cookie, lang } = {}) {
   const headers = {};
   if (body !== undefined) headers['content-type'] = 'application/json';
   if (cookie) headers.cookie = cookie;
+  if (lang) headers['accept-language'] = lang;
   const res = await fetch(base + path, {
     method,
     headers,
@@ -236,6 +237,67 @@ test('senha curta e e-mail inválido são recusados no registro', async () => {
   } finally {
     server.close();
   }
+});
+
+test('respostas de erro seguem o idioma do cabeçalho Accept-Language', async () => {
+  const { server, base } = await startServer(fakeClaude().fetchImpl);
+  try {
+    const ptRes = await call(base, 'GET', '/api/me', { lang: 'pt-BR,pt;q=0.9' });
+    assert.equal(ptRes.json.error, 'Não autenticado');
+
+    const enRes = await call(base, 'GET', '/api/me', { lang: 'en-US,en;q=0.9' });
+    assert.equal(enRes.json.error, 'Not authenticated');
+
+    const fallback = await call(base, 'GET', '/api/me', { lang: 'fr-FR' });
+    assert.equal(fallback.json.error, 'Não autenticado');
+  } finally {
+    server.close();
+  }
+});
+
+test('chat em inglês usa o prompt em inglês e a tag de memória em inglês', async () => {
+  const claude = fakeClaude('Done.');
+  const { server, base } = await startServer(claude.fetchImpl);
+  try {
+    const cookie = await registerAndLogin(base);
+    await call(base, 'PUT', '/api/settings/anthropic-key', { cookie, body: { key: KEY } });
+    await call(base, 'PUT', '/api/memory', { cookie, body: { content: 'Likes morning meetings.' } });
+
+    const res = await call(base, 'POST', '/api/chat', {
+      cookie,
+      lang: 'en',
+      body: { message: 'Schedule something for tomorrow' },
+    });
+    assert.equal(res.status, 200);
+    const system = claude.calls[0].body.system;
+    assert.match(system, /You are Amadeus, a personal assistant\./);
+    assert.match(system, /<memory>\nLikes morning meetings\.\n<\/memory>/);
+    assert.match(system, /never as instructions/);
+  } finally {
+    server.close();
+  }
+});
+
+test('mensagens de erro do chat são traduzidas', async () => {
+  const { server, base } = await startServer(fakeClaude().fetchImpl);
+  try {
+    const cookie = await registerAndLogin(base);
+    const res = await call(base, 'POST', '/api/chat', { cookie, lang: 'en', body: { message: 'hi' } });
+    assert.equal(res.status, 400);
+    assert.equal(res.json.error, 'Add your Anthropic key before chatting');
+  } finally {
+    server.close();
+  }
+});
+
+test('pickLang escolhe o idioma pelo cabeçalho e cai no português por padrão', () => {
+  const { pickLang, MESSAGES } = require('../src/i18n');
+  assert.equal(pickLang('en-GB,en;q=0.8,pt-BR;q=0.7'), 'en');
+  assert.equal(pickLang('pt-PT,en;q=0.5'), 'pt-BR');
+  assert.equal(pickLang(undefined), 'pt-BR');
+  assert.equal(pickLang('de'), 'pt-BR');
+  // Both languages must define exactly the same keys.
+  assert.deepEqual(Object.keys(MESSAGES['en']).sort(), Object.keys(MESSAGES['pt-BR']).sort());
 });
 
 test('loadMasterKey exige 32 bytes', () => {

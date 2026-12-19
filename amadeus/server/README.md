@@ -1,5 +1,7 @@
 # Amadeus — central (backend)
 
+🇧🇷 Português · [🇺🇸 English](README.en.md)
+
 API que faz login, guarda a chave Claude de cada usuário criptografada (BYOK) e a memória do assistente. Sem dependências externas: Node 22.13 ou superior.
 
 ## Rodar
@@ -12,6 +14,10 @@ npm start
 Guarde a `AMADEUS_MASTER_KEY` num lugar seguro. Sem ela, as chaves salvas não podem ser lidas.
 
 Variáveis opcionais: `PORT` (padrão 8787), `HOST` (padrão 127.0.0.1), `DB_PATH`, `CLAUDE_MODEL`, `ASSISTANT_NAME`, `INSECURE_COOKIES=1` (só para testes locais sem HTTPS).
+
+## Idioma
+
+A API responde no idioma do cabeçalho `Accept-Language` da requisição. Português do Brasil (`pt-BR`) é o padrão; inglês (`en`) também é suportado. Os textos ficam em `src/i18n.js`, e as duas tabelas precisam ter as mesmas chaves (há um teste para isso).
 
 ## Testar
 
@@ -43,5 +49,5 @@ npm test
 ## Pendências
 
 - Limite de tentativas de login (hoje não existe).
-- Frontend: trocar o login local do fan project por estas rotas.
+- Frontend: trocar o login local do fan project por estas rotas, e traduzir a interface para pt-BR e inglês.
 - Ferramentas Google (Drive, Docs, Planilhas, Contatos) e Telegram: próximas fases.
