@@ -570,7 +570,7 @@ KURALLAR:
       method: 'POST',
       body: JSON.stringify({
         messages: [
-          { role: 'system', content: systemPrompt },
+          { role: 'system', content: `${systemPrompt}\n\nREGRA DE IDIOMA OBRIGATÓRIA: responda sempre em português do Brasil, mesmo que a mensagem do usuário esteja em outro idioma.` },
           { role: 'user', content: message },
         ],
         temperature: 0.85,

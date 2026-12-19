@@ -27,7 +27,7 @@ const AboutPanel: React.FC<AboutPanelProps> = ({ onClose }) => {
             This application is a tribute to the brilliant visual novel and anime series, <strong className="text-amber-400">Steins;Gate</strong>. It is an attempt to simulate "Amadeus," an AI system built upon the digitized memories of the genius neuroscientist, Makise Kurisu.
           </p>
           <p>
-            The core of this AI is powered by <strong className="text-white">Google's Gemini API</strong>, configured with a custom system instruction to embody Kurisu's unique personality—her intelligence, scientific passion, and, of course, her 'tsundere' nature.
+            The core of this AI is powered by <strong className="text-white">Anthropic's Claude API</strong>, configured with a custom system instruction to embody Kurisu's unique personality—her intelligence, scientific passion, and, of course, her 'tsundere' nature.
           </p>
           <p>
             Every interaction is a step into the world of Steins;Gate, offering fans a new way to connect with a beloved character.
