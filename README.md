@@ -213,7 +213,7 @@ Após aguardar ~30 segundos da execução do script, acesse pelo navegador de qu
 
 Resumo do que já está montado no ASUS ROG Phone 5s (servidor **ROG**). Esta seção registra o que existe hoje; as etapas acima são o guia geral.
 
-> 🔒 Esta página é pública. Não coloque aqui IPs da rede, senhas, tokens, IDs do Telegram, nomes de usuário ou caminhos de chaves.
+> 🔒 Esta página é pública. Não coloque aqui IPs da rede, senhas, tokens, IDs do Telegram, nome do bot, endereço do túnel, nomes de usuário ou caminhos de chaves.
 
 ### O que já funciona
 
@@ -223,25 +223,32 @@ Resumo do que já está montado no ASUS ROG Phone 5s (servidor **ROG**). Esta se
 | **SSH** | Servidor SSH do Termux ativo na porta `8022`, usado pelo PC para administrar o celular. |
 | **Chave SSH** | Acesso por chave configurado entre o PC e o celular. |
 | **Login por senha** | Ainda ativo. Será desativado depois que o acesso por chave estiver confirmado. |
-| **n8n** | Rodando dentro do Termux. |
-| **Claude Code** | Instalado no PC. Executa comandos no celular através do SSH. |
+| **Debian (proot)** | Ambiente Linux rodando dentro do Termux via `proot-distro`. |
+| **n8n** | Rodando dentro do Debian. |
+| **Claude Code** | Instalado no PC (comanda o celular por SSH) e também dentro do Debian no celular, com login na conta Pro. |
+| **Bot do Telegram** | Funcionando. Recebe as mensagens por webhook e responde em segundos. |
+| **Túnel** | Cloudflare Tunnel temporário (sem domínio próprio) leva o webhook do Telegram até o n8n. |
 
 ### Como as peças se conectam
 
 ```text
 PC (Claude Code) ──SSH porta 8022, chave──▶ ROG Phone (Termux)
-                                                 └── n8n
-Telegram ◀──consulta periódica (sem endereço público)── n8n
+                                                 └── Debian (proot)
+                                                       ├── n8n
+                                                       └── Claude Code
+Telegram ──webhook──▶ Cloudflare Tunnel (temporário) ──▶ n8n
 ```
 
-### Próximo passo: bot do Telegram
+### Bot do Telegram
 
-* Um bot do Telegram recebe as mensagens do dono e aciona o n8n.
-* Antes de responder, o n8n confere se a mensagem veio do ID do dono. Mensagens de outras pessoas são ignoradas.
-* O n8n busca as mensagens no Telegram de tempos em tempos (consulta periódica). Assim o servidor não precisa de endereço público, túnel ou porta aberta no roteador.
+* O Telegram envia cada mensagem direto ao n8n (webhook). Antes o n8n consultava o Telegram a cada minuto; agora a resposta sai em segundos.
+* Só o dono usa o bot: o n8n confere o ID de quem enviou e ignora mensagens de outras pessoas.
+* O Claude responde com permissões limitadas: leitura de arquivos e comandos simples, como `ls`, `df`, `du`, `free` e `uptime`.
+* O túnel é temporário: se ele reiniciar, o endereço muda e o webhook do bot precisa ser configurado de novo.
 
 ### Pendências
 
+- [ ] Ligar o encaminhamento completo das mensagens do Telegram para o Claude (em andamento, ainda não concluído).
+- [ ] Trocar o túnel temporário por um fixo (com domínio) para o endereço não mudar quando reiniciar.
 - [ ] Desativar o login por senha no SSH (deixar só a chave).
-- [ ] Montar o fluxo do bot do Telegram no n8n com a checagem do ID do dono.
 - [ ] Revisar o `install.sh` e os comandos de instalação deste README antes de usá-los: alguns endereços de download (`curl ... | bash`) não são os oficiais.
