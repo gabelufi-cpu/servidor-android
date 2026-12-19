@@ -17,6 +17,11 @@ const MAX_BODY = 64 * 1024;
 const MAX_MESSAGE = 4000;
 const MAX_MEMORY = 50000;
 const HISTORY_LIMIT = 20;
+const AI_MAX_MESSAGES = 40;
+const AI_MAX_CHARS = 20000;
+const AI_WINDOW_MS = 60 * 1000;
+const JSON_RULE =
+  'Responda somente com um objeto JSON válido, sem texto antes ou depois e sem cercas de código.';
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const ANTHROPIC_KEY_RE = /^sk-ant-[A-Za-z0-9_-]{20,}$/;
 
@@ -107,6 +112,8 @@ function createApp({
   masterKey,
   fetchImpl = fetch,
   model = 'claude-sonnet-5-5',
+  aiModel = model,
+  aiRateLimit = 60,
   assistantName = 'Amadeus',
   secureCookies = true,
 }) {
@@ -134,6 +141,20 @@ function createApp({
       'SELECT role, content FROM (SELECT id, role, content FROM messages WHERE user_id = ? ORDER BY id DESC LIMIT ?) ORDER BY id ASC'
     ),
   };
+
+  // Simple per-user limit on AI calls, counted in fixed one-minute windows.
+  const aiWindows = new Map();
+  function consumeAiQuota(userId) {
+    const now = Date.now();
+    const entry = aiWindows.get(userId);
+    if (!entry || entry.resetAt <= now) {
+      aiWindows.set(userId, { count: 1, resetAt: now + AI_WINDOW_MS });
+      return true;
+    }
+    if (entry.count >= aiRateLimit) return false;
+    entry.count += 1;
+    return true;
+  }
 
   function normEmail(value) {
     return String(value || '').trim().toLowerCase();
@@ -261,6 +282,55 @@ function createApp({
     return [200, { reply }];
   }
 
+  // Generic completion used by the app's internal modules. The browser sends
+  // only the prompt and messages; the key and the model stay on the server.
+  async function aiComplete(user, body) {
+    if (!consumeAiQuota(user.id)) throw new HttpError(429, 'err.rate_limited');
+
+    const keyRow = q.getKey.get(user.id);
+    if (!keyRow) throw new HttpError(400, 'err.key_required');
+
+    const system = typeof body.system === 'string' ? body.system : '';
+    const messages = Array.isArray(body.messages) ? body.messages : [];
+    if (messages.length === 0 || messages.length > AI_MAX_MESSAGES) {
+      throw new HttpError(400, 'err.invalid_messages');
+    }
+    if (messages[0].role !== 'user') throw new HttpError(400, 'err.invalid_messages');
+
+    let total = system.length;
+    for (const m of messages) {
+      if (!m || (m.role !== 'user' && m.role !== 'assistant') || typeof m.content !== 'string') {
+        throw new HttpError(400, 'err.invalid_messages');
+      }
+      total += m.content.length;
+    }
+    if (total > AI_MAX_CHARS) throw new HttpError(400, 'err.prompt_too_large');
+
+    const maxTokens = Math.min(Math.max(Number(body.maxTokens) || 300, 1), 2048);
+    const temperature =
+      typeof body.temperature === 'number' ? Math.min(Math.max(body.temperature, 0), 1) : undefined;
+    const finalSystem = body.json === true ? `${system}\n\n${JSON_RULE}` : system;
+    const apiKey = decryptSecret(keyRow.secret, masterKey);
+
+    let text;
+    try {
+      text = await askClaude({
+        apiKey,
+        model: aiModel,
+        system: finalSystem,
+        messages: messages.map(({ role, content }) => ({ role, content })),
+        maxTokens,
+        temperature,
+        fetchImpl,
+      });
+    } catch (err) {
+      if (err.status === 401 || err.status === 403) throw new HttpError(400, 'err.key_rejected');
+      if (err.status === 429) throw new HttpError(429, 'err.rate_limited');
+      throw new HttpError(502, 'err.claude_failed');
+    }
+    return [200, { text }];
+  }
+
   return async function handle(req, res) {
     const lang = pickLang(req.headers['accept-language']);
     try {
@@ -316,6 +386,12 @@ function createApp({
         const user = requireUser(req);
         const [status, body] = await chat(user, await readJson(req), lang);
         return send(res, status, body, { 'content-language': lang });
+      }
+
+      if (method === 'POST' && pathname === '/api/ai/complete') {
+        const user = requireUser(req);
+        const [status, body] = await aiComplete(user, await readJson(req));
+        return send(res, status, body);
       }
 
       throw new HttpError(404, 'err.not_found');

@@ -16,6 +16,7 @@ const app = createApp({
   db,
   masterKey: loadMasterKey(),
   model: process.env.CLAUDE_MODEL || 'claude-sonnet-5-5',
+  aiModel: process.env.CLAUDE_AI_MODEL || process.env.CLAUDE_MODEL || 'claude-sonnet-5-5',
   assistantName: process.env.ASSISTANT_NAME || 'Amadeus',
   secureCookies: process.env.INSECURE_COOKIES !== '1',
 });

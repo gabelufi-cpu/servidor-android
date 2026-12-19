@@ -306,3 +306,116 @@ test('loadMasterKey exige 32 bytes', () => {
   const ok = loadMasterKey({ AMADEUS_MASTER_KEY: crypto.randomBytes(32).toString('base64') });
   assert.equal(ok.length, 32);
 });
+
+async function startAiServer(fetchImpl, opts = {}) {
+  const db = openDb(':memory:');
+  const masterKey = crypto.randomBytes(32);
+  const app = createApp({ db, masterKey, fetchImpl, secureCookies: false, ...opts });
+  const server = http.createServer(app);
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  return { db, server, base: `http://127.0.0.1:${server.address().port}` };
+}
+
+test('ai/complete exige sessão e chave cadastrada', async () => {
+  const { server, base } = await startAiServer(fakeClaude().fetchImpl);
+  try {
+    const anon = await call(base, 'POST', '/api/ai/complete', {
+      body: { system: 'x', messages: [{ role: 'user', content: 'oi' }] },
+    });
+    assert.equal(anon.status, 401);
+
+    const cookie = await registerAndLogin(base);
+    const noKey = await call(base, 'POST', '/api/ai/complete', {
+      cookie,
+      body: { system: 'x', messages: [{ role: 'user', content: 'oi' }] },
+    });
+    assert.equal(noKey.status, 400);
+  } finally {
+    server.close();
+  }
+});
+
+test('ai/complete devolve o texto, passa temperatura e pede JSON quando solicitado', async () => {
+  const claude = fakeClaude('{"mood":"calm"}');
+  const { server, base } = await startAiServer(claude.fetchImpl);
+  try {
+    const cookie = await registerAndLogin(base);
+    await call(base, 'PUT', '/api/settings/anthropic-key', { cookie, body: { key: KEY } });
+
+    const res = await call(base, 'POST', '/api/ai/complete', {
+      cookie,
+      body: {
+        system: 'Analise o humor.',
+        messages: [{ role: 'user', content: 'Estou cansado' }],
+        maxTokens: 200,
+        temperature: 0.2,
+        json: true,
+      },
+    });
+    assert.equal(res.status, 200);
+    assert.equal(res.json.text, '{"mood":"calm"}');
+
+    const sent = claude.calls[0].body;
+    assert.equal(sent.max_tokens, 200);
+    assert.equal(sent.temperature, 0.2);
+    assert.match(sent.system, /objeto JSON válido/);
+    assert.equal(claude.calls[0].headers['x-api-key'], KEY);
+  } finally {
+    server.close();
+  }
+});
+
+test('ai/complete rejeita mensagens inválidas e prompts grandes demais', async () => {
+  const { server, base } = await startAiServer(fakeClaude().fetchImpl);
+  try {
+    const cookie = await registerAndLogin(base);
+    await call(base, 'PUT', '/api/settings/anthropic-key', { cookie, body: { key: KEY } });
+
+    const wrongRole = await call(base, 'POST', '/api/ai/complete', {
+      cookie,
+      body: { system: 'x', messages: [{ role: 'assistant', content: 'oi' }] },
+    });
+    assert.equal(wrongRole.status, 400);
+
+    const tooBig = await call(base, 'POST', '/api/ai/complete', {
+      cookie,
+      body: { system: 'x'.repeat(21000), messages: [{ role: 'user', content: 'oi' }] },
+    });
+    assert.equal(tooBig.status, 400);
+    assert.equal(tooBig.json.error, 'Instruções grandes demais');
+  } finally {
+    server.close();
+  }
+});
+
+test('ai/complete converte falhas da API em erros claros', async () => {
+  const fetchImpl = async () => new Response('{}', { status: 500 });
+  const { server, base } = await startAiServer(fetchImpl);
+  try {
+    const cookie = await registerAndLogin(base);
+    await call(base, 'PUT', '/api/settings/anthropic-key', { cookie, body: { key: KEY } });
+    const res = await call(base, 'POST', '/api/ai/complete', {
+      cookie,
+      body: { system: 'x', messages: [{ role: 'user', content: 'oi' }] },
+    });
+    assert.equal(res.status, 502);
+    assert.equal(res.json.error, 'Falha ao falar com o Claude');
+  } finally {
+    server.close();
+  }
+});
+
+test('ai/complete limita chamadas por usuário por minuto', async () => {
+  const { server, base } = await startAiServer(fakeClaude().fetchImpl, { aiRateLimit: 2 });
+  try {
+    const cookie = await registerAndLogin(base);
+    await call(base, 'PUT', '/api/settings/anthropic-key', { cookie, body: { key: KEY } });
+    const body = { system: 'x', messages: [{ role: 'user', content: 'oi' }] };
+    assert.equal((await call(base, 'POST', '/api/ai/complete', { cookie, body })).status, 200);
+    assert.equal((await call(base, 'POST', '/api/ai/complete', { cookie, body })).status, 200);
+    const blocked = await call(base, 'POST', '/api/ai/complete', { cookie, body });
+    assert.equal(blocked.status, 429);
+  } finally {
+    server.close();
+  }
+});

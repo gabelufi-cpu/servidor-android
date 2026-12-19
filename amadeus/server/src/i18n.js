@@ -25,6 +25,9 @@ const MESSAGES = {
     'err.claude_failed': 'Falha ao falar com o Claude',
     'err.not_found': 'Não encontrado',
     'err.internal': 'Erro interno',
+    'err.rate_limited': 'Muitas requisições. Aguarde um minuto e tente de novo',
+    'err.prompt_too_large': 'Instruções grandes demais',
+    'err.invalid_messages': 'Mensagens inválidas',
     'prompt.intro':
       'Você é {name}, um assistente pessoal. Responda em português do Brasil, de forma objetiva. ' +
       'Você ainda não tem acesso a ferramentas externas.',
@@ -52,6 +55,9 @@ const MESSAGES = {
     'err.claude_failed': 'Failed to reach Claude',
     'err.not_found': 'Not found',
     'err.internal': 'Internal error',
+    'err.rate_limited': 'Too many requests. Wait a minute and try again',
+    'err.prompt_too_large': 'Prompt is too large',
+    'err.invalid_messages': 'Invalid messages',
     'prompt.intro':
       'You are {name}, a personal assistant. Reply in English, concisely. ' +
       'You do not have access to external tools yet.',
