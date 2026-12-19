@@ -1,207 +1,180 @@
-# 📱 Servidor Caseiro Android (n8n + NAS + SSH) — Sem Root v0.1
+# 📱 Servidor Caseiro Android (n8n + NAS + SSH + Agente PC) — Sem Root v0.2
 
-Guia completo para transformar um smartphone Android (testado no **ASUS ROG Phone 5s — 8GB RAM / 128GB**) em um servidor doméstico 24/7 de baixo consumo energético, rodando **n8n** para automações e **File Browser** como nuvem local (NAS), sem necessidade de root.
+Guia prático para transformar um smartphone Android (validado no **ASUS ROG Phone 5s — Android 13, 8GB RAM**) em um hub doméstico 24/7 de baixo consumo, executando **n8n** como orquestrador de automações, **File Browser** como nuvem local (NAS) e **SSH** para controlar um computador Windows na rede local — tudo sem acesso root.
 
 ---
 
 ## 📋 Índice
-1. [Por que usar um celular como servidor?](#-por-que-usar-um-celular-como-servidor)
+1. [Arquitetura e Benefícios](#-arquitetura-e-benefícios)
 2. [Requisitos e Downloads](#-requisitos-e-downloads)
-3. [Etapa 1: Otimização de Hardware e Bateria](#-etapa-1-otimização-de-hardware-e-bateria)
-4. [Etapa 2: Configuração de Rede e IP Fixo](#-etapa-2-configuração-de-rede-e-ip-fixo)
-5. [Etapa 3: Instalação Base (Termux + SSH + File Browser)](#-etapa-3-instalação-base-termux--ssh--file-browser)
-6. [Etapa 4: Ambiente Linux (Debian) e n8n](#-etapa-4-ambiente-linux-debian-e-n8n)
-7. [Etapa 5: Automação de Inicialização (Boot 24/7)](#-etapa-5-automação-de-inicialização-boot-247)
-8. [Etapa 6: Acesso Externo e Webhooks (Opcional)](#-etapa-6-acesso-externo-e-webhooks-opcional)
-9. [Painel de Acessos e Comandos Úteis](#-painel-de-acessos-e-comandos-úteis)
+3. [Etapa 1: Energia, Bateria e Rede Cabeada](#-etapa-1-energia-bateria-e-rede-cabeada)
+4. [Etapa 2: IP Fixo e Descoberta de Interface](#-etapa-2-ip-fixo-e-descoberta-de-interface)
+5. [Etapa 3: Termux, SSH, tmux e File Browser](#-etapa-3-termux-ssh-tmux-e-file-browser)
+6. [Etapa 4: Ambiente Debian e n8n Estável](#-etapa-4-ambiente-debian-e-n8n-estável)
+7. [Etapa 5: Inicialização Blindada 24/7](#-etapa-5-inicialização-blindada-247)
+8. [Etapa 6: Integração com PC Windows 11 via SSH](#-etapa-6-integração-com-pc-windows-11-via-ssh)
+9. [Etapa 7: Acesso Externo e Webhooks (Opcional)](#-etapa-7-acesso-externo-e-webhooks-opcional)
+10. [Painel de Acessos e Manutenção](#-painel-de-acessos-e-manutenção)
 
 ---
 
-## 💡 Por que usar um celular como servidor?
-* **Baixo consumo de energia:** Gasta uma fração da energia de um PC ou mini-PC ligado 24/7.
-* **Nobreak nativo:** A própria bateria interna segura o servidor em quedas rápidas de luz.
-* **Hardware dedicado:** Processadores móveis modernos (como o Snapdragon 888+) sobram para rodar fluxos do n8n, scripts Python/Node.js e transferência de arquivos na rede local.
+## 💡 Arquitetura e Benefícios
+* **Cérebro Orquestrador (Android):** Consome pouquíssima energia, conta com bateria interna como nobreak natural e coordena fluxos, memória e integrações 24/7.
+* **Braço Executor (PC Windows):** Assume tarefas pesadas (manipulação de discos, scripts locais, softwares desktop e dispositivos da rede) acionado sob demanda pelo n8n via SSH.
+* **Isolamento Seguro:** Opera sem root, mantendo serviços encapsulados via `proot-distro` e sessões persistentes no `tmux`.
 
 ---
 
 ## 📦 Requisitos e Downloads
 
-> ⚠️ **Atenção:** Não baixe o Termux pela Google Play Store (a versão lá está desatualizada e quebra pacotes). Utilize exclusivamente o **F-Droid** ou os repositórios oficiais do GitHub.
+> ⚠️ **Importante:** Instale o Termux e seus complementos exclusivamente pelo [F-Droid](https://f-droid.org) ou pelas releases oficiais no GitHub. A versão da Google Play Store é obsoleta e apresenta falhas de repositório.
 
-| Ferramenta | Função | Link Oficial |
-| :--- | :--- | :--- |
-| **F-Droid** | Loja de aplicativos open-source | [f-droid.org](https://f-droid.org) |
-| **Termux** | Terminal Linux para Android | [F-Droid](https://f-droid.org) \| [GitHub](https://github.com) |
-| **Termux:Boot** | Executa scripts ao ligar o aparelho | [F-Droid](https://f-droid.org) \| [GitHub](https://github.com) |
-| **File Browser** | Interface Web para arquivos (NAS) | [GitHub](https://github.com) |
-| **n8n** | Plataforma de automação de fluxos | [GitHub](https://github.com) |
+* **F-Droid:** Loja de aplicativos open-source ([f-droid.org](https://f-droid.org)).
+* **Termux:** Emulador de terminal Linux para Android (via F-Droid).
+* **Termux:Boot:** Dispara scripts automaticamente ao ligar o aparelho (via F-Droid).
+* **File Browser:** Gerenciador de arquivos via navegador para criar seu NAS local.
+* **n8n:** Plataforma de automação de fluxos e agentes de IA.
 
 ---
 
-## 🔋 Etapa 1: Otimização de Hardware e Bateria
+## 🔋 Etapa 1: Energia, Bateria e Rede Cabeada
 
 1. **Carregamento Direto (Bypass Charging):**
-   * *Exclusivo linha ROG Phone / aparelhos compatíveis:* Ative o **Carregamento Direto** no *Armoury Crate / Game Genie* para alimentar a placa-mãe diretamente pela tomada sem estressar ou estufar a bateria.
-2. **Desativar otimização de bateria do Android:**
-   * Vá em **Configurações > Aplicativos** e defina a bateria como **Sem restrições** para:
-     * `Termux`
-     * `Termux:Boot`
-3. **Conexão via Cabo (Opcional / Recomendado):**
-   * Para maior estabilidade e velocidade de transferência no NAS, utilize um adaptador **USB-C para Ethernet (RJ45)** na porta lateral do aparelho.
+   * Em aparelhos compatíveis (como a linha ROG Phone), ative o **Carregamento Direto** no *Armoury Crate / Game Genie* para alimentar o aparelho direto pela fonte sem desgastar a bateria.
+2. **Remover Restrições de Segundo Plano:**
+   * Acesse **Configurações > Aplicativos**, selecione `Termux` e `Termux:Boot` e marque a bateria como **Sem restrições**.
+3. **Adaptador Ethernet USB-C (Recomendado):**
+   * Conectar um adaptador RJ45 na porta lateral reduz latência, evita quedas de Wi-Fi e acelera transferências de arquivos no NAS.
 
 ---
 
-## 🌐 Etapa 2: Configuração de Rede e IP Fixo
+## 🌐 Etapa 2: IP Fixo e Descoberta de Interface
 
-Para evitar que o endereço do servidor mude quando o roteador reiniciar, fixe um IP fora da faixa comum do DHCP (ex: `.200` ou `.250`).
+Fixe um endereço fora da faixa automática do seu roteador (exemplo: `192.168.0.200`) para que os links locais nunca mudem.
 
-### 1. Verificar se o IP está livre
-No Termux (ou terminal do PC), teste o endereço desejado (ajuste os 3 primeiros blocos conforme sua rede, ex: `192.168.0.X`):
-```bash
-ping -c 3 192.168.0.200
-```
-* Se retornar `100% packet loss`, o IP está livre.
-
-### 2. Configurar no Android
-1. Vá em **Configurações > Rede e internet > Internet (Wi-Fi)**.
-2. Toque na **engrenagem** da sua rede > **Privacidade** > selecione **Usar MAC do dispositivo**.
-3. Toque no **ícone de lápis (Editar)** no topo > **Opções avançadas**.
-4. Mude *Definições de IP* de `DHCP` para **Estático** e preencha:
-   * **Endereço IP:** `192.168.0.200`
-   * **Gateway:** `192.168.0.1` *(confirme o IP do seu roteador)*
-   * **Comprimento do prefixo de rede:** `24`
-   * **DNS 1:** `1.1.1.1`
-   * **DNS 2:** `8.8.8.8`
-5. Salve e valide no Termux rodando `ifconfig` (confira o bloco `wlan0`).
-
-> 💡 **Dica extra:** Acesse o painel do seu roteador (`http://192.168.0.1`) e vincule o **Endereço MAC** do celular ao IP `192.168.0.200` na aba *Reserva de DHCP* para blindar contra conflitos.
+1. **Verifique se o IP está livre** rodando `ping -c 3 192.168.0.200` (se houver 100% de perda, está disponível).
+2. **Configure no Android:** Em **Configurações > Rede e internet**, mude o IP de `DHCP` para **Estático** (`192.168.0.200`, Gateway `192.168.0.1`, Prefixo `24`, DNS `1.1.1.1` e `8.8.8.8`) e use o MAC real do dispositivo.
+3. **Descubra o IP e o usuário no Termux:** Como o Android bloqueia `ip route get` sem root, instale o `net-tools` e consulte a interface ativa (`wlan0` para Wi-Fi ou `eth0` para cabo):
+   ```bash
+   pkg install net-tools -y
+   ifconfig
+   whoami
+   ```
 
 ---
 
-## 🛠️ Etapa 3: Instalação Base (Termux + SSH + File Browser)
+## 🛠️ Etapa 3: Termux, SSH, tmux e File Browser
 
-1. **Abra o app `Termux:Boot` uma única vez** e feche-o (isso registra a permissão de inicialização no sistema).
-2. Abra o **Termux** e atualize os pacotes:
+1. **Abra o app `Termux:Boot` uma vez** e feche-o para registrar a permissão de boot.
+2. **Atualize os pacotes e libere o armazenamento interno:**
    ```bash
    pkg update && pkg upgrade -y
-   ```
-3. **Libere acesso ao armazenamento interno:**
-   ```bash
    termux-setup-storage
    ```
-   *(Confirme clicando em **Permitir**).*
-4. **Instale o servidor SSH (para gerenciar o celular pelo PC):**
+3. **Instale SSH, tmux, curl e nano:**
    ```bash
-   pkg install openssh nano curl -y
+   pkg install openssh tmux nano curl -y
    passwd
+   sshd
    ```
-   *(Defina sua senha de acesso remoto).*
-5. **Instale o File Browser (NAS Web):**
+   *(A porta padrão do SSH no Termux é `8022`. Conecte-se pelo PC usando `ssh -p 8022 SEU_USUARIO@192.168.0.200`).*
+4. **Instale o File Browser (NAS Web):**
    ```bash
    curl -fsSL https://githubusercontent.com | bash
    ```
-   *(Para alterar a senha padrão `admin`, inicie-o uma vez ou rode `filebrowser users update admin --password SUA_SENHA_FORTE` após a primeira execução).*
+   *(Altere a senha padrão `admin` no primeiro acesso pelo navegador).*
 
 ---
 
-## 🐧 Etapa 4: Ambiente Linux (Debian) e n8n
+## 🐧 Etapa 4: Ambiente Debian e n8n Estável
 
-O Android possui limitações para compilar dependências nativas do Node.js (como o `sqlite3`). Usar o **Debian via `proot-distro`** resolve isso de forma limpa.
+Para evitar erros de compilação de módulos nativos (como `sqlite3`) no Android, instale o **Debian** via `proot-distro`:
 
-1. **Instale e acesse o Debian dentro do Termux:**
+1. **Instale e entre no container Debian:**
    ```bash
    pkg install proot-distro -y
    proot-distro install debian
    proot-distro login debian
    ```
-2. **Dentro do Debian, instale o Node.js v20 (LTS) e o n8n:**
+2. **Instale Node.js LTS e o n8n dentro do Debian:**
    ```bash
    apt update && apt upgrade -y
    apt install curl build-essential python3 -y
    curl -fsSL https://nodesource.com | bash -
    apt install -y nodejs
    npm install -g n8n
-   ```
-3. **Saia do Debian para voltar ao Termux principal:**
-   ```bash
    exit
    ```
 
 ---
 
-## ⚙️ Etapa 5: Automação de Inicialização (Boot 24/7)
+## ⚙️ Etapa 5: Inicialização Blindada 24/7
 
-Vamos criar um script único que ativa o `wake-lock` (impede o Android de suspender a CPU e o Wi-Fi) e sobe todos os serviços automaticamente ao ligar o celular.
+Rodar o `n8n` apenas com `&` no Termux pode encerrar o processo quando o terminal fecha. Além disso, oscilações de rede podem derrubar o serviço se a telemetria externa estiver ativa. O script abaixo usa **`tmux`** e desativa diagnósticos externos para garantir operação contínua:
 
-1. **Crie a pasta e o script de boot no Termux:**
+1. **Crie o script principal (`~/iniciar-jarvis.sh`):**
    ```bash
-   mkdir -p ~/.termux/boot
-   nano ~/.termux/boot/start-servidor.sh
-   ```
-2. **Cole o código abaixo no arquivo:**
-   ```bash
-   #!/data/data/com.termux/files/usr/bin/sh
+   cat << 'EOF' > ~/iniciar-jarvis.sh
+   #!/data/data/com.termux/files/usr/bin/bash
 
-   # Mantém CPU e Wi-Fi ativos com a tela desligada
+   # Impede suspensão da CPU e da rede
    termux-wake-lock
 
-   # Inicia servidor SSH (porta 8022)
-   sshd
+   # Inicia SSH (porta 8022)
+   sshd 2>/dev/null
 
-   # Inicia File Browser na porta 8080 apontando para a memória interna
-   filebrowser -a 0.0.0.0 -p 8080 -r ~/storage/shared > ~/filebrowser.log 2>&1 &
+   # Inicia File Browser (porta 8080) se não estiver ativo
+   if ! pgrep -f "filebrowser" > /dev/null; then
+       nohup filebrowser -a 0.0.0.0 -p 8080 -r ~/storage/shared > ~/filebrowser.log 2>&1 &
+   fi
 
-   # Inicia n8n dentro do Debian na porta 5678
-   proot-distro login debian -- env N8N_SECURE_COOKIE=false n8n start > ~/n8n.log 2>&1 &
+   # Inicia n8n (porta 5678) blindado no tmux e sem telemetria
+   if ! tmux has-session -t jarvis 2>/dev/null; then
+       tmux new-session -d -s jarvis 'proot-distro login debian -- bash -c "export N8N_DIAGNOSTICS_ENABLED=false N8N_VERSION_NOTIFICATIONS_ENABLED=false N8N_SECURE_COOKIE=false && n8n start"'
+   fi
+   EOF
+   chmod +x ~/iniciar-jarvis.sh
    ```
-   *(Nota: `N8N_SECURE_COOKIE=false` permite fazer login via `http://` na rede local sem exigir certificado HTTPS).*
 
-3. **Salve e dê permissão de execução:**
-   * Pressione `CTRL + O`, depois `Enter` para salvar.
-   * Pressione `CTRL + X` para fechar o editor.
-   * Torne o script executável e inicie os serviços agora:
-     ```bash
-     chmod +x ~/.termux/boot/start-servidor.sh
-     ~/.termux/boot/start-servidor.sh
-     ```
+2. **Vincule ao `Termux:Boot` para subir ao ligar o celular:**
+   ```bash
+   mkdir -p ~/.termux/boot
+   ln -sf ~/iniciar-jarvis.sh ~/.termux/boot/start-servidor.sh
+   ~/iniciar-jarvis.sh
+   ```
 
 ---
 
-## 🌍 Etapa 6: Acesso Externo e Webhooks (Opcional)
+## 💻 Etapa 6: Integração com PC Windows 11 via SSH
 
-Como o servidor está em uma rede doméstica, ele não recebe webhooks externos (WhatsApp, Telegram, Stripe) diretamente sem um túnel seguro.
+Para permitir que os fluxos do n8n executem tarefas no seu computador Windows 11 (organizar arquivos, gerenciar discos ou rodar scripts locais):
 
-* **Opção A — Cloudflare Tunnel (Expor webhooks publicamente com HTTPS grátis):**
-  Permite associar um domínio próprio ao `http://localhost:5678` sem abrir portas no roteador.
-  ```bash
-  pkg install cloudflared -y
-  ```
-* **Opção B — Tailscale (VPN privada para acessar de qualquer lugar):**
-  Cria uma rede privada segura entre seu celular-servidor, seu notebook e seu smartphone principal.
-  * Instale o app oficial do [Tailscale](https://tailscale.com) e deixe-o ativo em segundo plano.
+1. **No Windows 11**, abra o **Terminal / PowerShell como Administrador** (`PS C:\Windows\System32>`) e ative o servidor SSH nativo:
+   ```powershell
+   Add-WindowsCapability -Online -Name OpenSSH.Server~~~~0.0.1.0
+   Start-Service sshd
+   Set-Service -Name sshd -StartupType 'Automatic'
+   New-NetFirewallRule -Name 'OpenSSH-Server-In-TCP' -DisplayName 'OpenSSH Server (sshd)' -Enabled True -Direction Inbound -Protocol TCP -Action Allow -LocalPort 22 -Profile Private
+   ```
+2. **Descubra o IPv4 e o usuário do PC** no mesmo terminal usando `ipconfig` e `whoami` (use apenas o nome após a barra `\`).
+3. **No painel do n8n (`http://192.168.0.200:5678`)**, crie uma credencial **SSH Password** apontando para o IPv4 do PC, porta `22`, usuário do Windows e senha da conta (não o PIN).
 
 ---
 
-## 🖥️ Painel de Acessos e Comandos Úteis
+## 🌍 Etapa 7: Acesso Externo e Webhooks (Opcional)
 
-Após aguardar ~30 segundos da execução do script, acesse pelo navegador de qualquer dispositivo na mesma rede (substitua pelo IP configurado):
+* **Cloudflare Tunnel (`cloudflared`):** Expõe webhooks do n8n com HTTPS gratuito sem abrir portas no roteador (`pkg install cloudflared -y`).
+* **Tailscale:** Cria uma rede VPN privada malha entre o celular-servidor e seus dispositivos remotos ([tailscale.com](https://tailscale.com)).
 
-| Serviço | Endereço / Comando | Credenciais Padrão |
-| :--- | :--- | :--- |
-| **n8n (Automações)** | `http://192.168.0.200:5678` | Criada no primeiro acesso |
-| **File Browser (NAS)** | `http://192.168.0.200:8080` | User: `admin` \| Pass: `admin` |
-| **Terminal Remoto (SSH)** | `ssh -p 8022 192.168.0.200` | Senha definida no `passwd` |
+---
 
-### Comandos de Manutenção no Termux
-* **Ver logs do n8n (verificar erros ou status):**
-  ```bash
-  tail -f ~/n8n.log
-  ```
-* **Atualizar o n8n para a versão mais recente:**
-  ```bash
-  proot-distro login debian -- npm update -g n8n
-  ```
-* **Reiniciar todos os serviços manualmente:**
-  ```bash
-  pkill -f filebrowser && pkill -f n8n && ~/.termux/boot/start-servidor.sh
-  ```
+## 🖥️ Painel de Acessos e Manutenção
+
+* **n8n (Orquestrador):** `http://192.168.0.200:5678`
+* **File Browser (NAS):** `http://192.168.0.200:8080`
+* **SSH no Celular:** `ssh -p 8022 SEU_USUARIO@192.168.0.200`
+
+### Comandos Rápidos no Termux
+* **Iniciar todos os serviços:** `~/iniciar-jarvis.sh`
+* **Acompanhar o console do n8n ao vivo:** `tmux attach -t jarvis` *(para sair sem fechar, pressione `Ctrl + B`, solte e aperte `D`)*
+* **Atualizar o n8n:** `tmux kill-session -t jarvis && proot-distro login debian -- npm update -g n8n && ~/iniciar-jarvis.sh`
