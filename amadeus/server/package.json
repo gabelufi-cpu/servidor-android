@@ -1,0 +1,15 @@
+{
+  "name": "amadeus-server",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Amadeus central: login, per-user Claude key (BYOK) and memory. Languages: pt-BR and en.",
+  "main": "src/server.js",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test test/app.test.js"
+  },
+  "license": "UNLICENSED"
+}
