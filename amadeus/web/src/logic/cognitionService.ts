@@ -57,7 +57,6 @@ import {
 import { llmFetch, LLM_CHAT, LLM_CHAT_MAIN } from './llm';
 
 // ─── Config ───────────────────────────────────────────────────────────────
-const GROQ_URL     = LLM_CHAT;
 const FILTER_MODEL = 'qwen/qwen3-32b';
 
 // ─── Tüm geçerli modül ID'leri ────────────────────────────────────────────
@@ -67,17 +66,17 @@ const ALL_MODULE_IDS = [
 ] as const;
 type ModuleId = typeof ALL_MODULE_IDS[number];
 
-// ─── Modül Türkçe etiketleri ─────────────────────────────────────────────
+// ─── Rótulos dos módulos ─────────────────────────────────────────────
 const MODULE_LABELS: Record<ModuleId, string> = {
   thalamus:    'TALAMUS',
-  amygdala:    'AMİGDALA',
+  amygdala:    'AMÍGDALA',
   ofc:         'OFC',
   acc:         'ACC',
-  insula:      'İNSULA',
+  insula:      'ÍNSULA',
   tpj:         'TPJ',
-  limbic:      'LİMBİK',
-  hippocampus: 'HİPOKAMP',
-  basalGanglia:'BAZAL GANGLİON',
+  limbic:      'LÍMBICO',
+  hippocampus: 'HIPOCAMPO',
+  basalGanglia:'GÂNGLIOS BASAIS',
   vta:         'VTA',
   lc:          'LC',
   raphe:       'RAPHE',
@@ -122,7 +121,7 @@ const FB = {
   vta:         (): VTAAnalysis           => ({ activationLevel: 0, firingMode: 'TONIC', dopamineBurst: 0, tonicDopamine: 50, rewardSalience: 30, anhedoniaRisk: 15, motivationalVector: 'EXPLORE', impact: {} }),
   lc:          (): LocusCoeruleusAnalysis => ({ activationLevel: 0, neLevel: 45, arousalState: 'ALERT', exploitMode: false, attentionNarrowing: 20, stressReactivity: 35, impact: {} }),
   raphe:       (): RapheNucleiAnalysis   => ({ activationLevel: 0, serotoninTone: 48, moodFloor: 40, impulseThreshold: 55, ruminationRisk: 25, socialPainSensitivity: 35, impact: {} }),
-  dmn:         (): DMNAnalysis           => ({ activationLevel: 25, selfReferentialActivity: 20, futureSimulation: 'Anlık', autobiographicalEcho: 'Yok', mindWandering: false, narrativeIdentityShift: 0, dmnTaskBalance: 'TASK_DOMINANT' }),
+  dmn:         (): DMNAnalysis           => ({ activationLevel: 25, selfReferentialActivity: 20, futureSimulation: 'Imediata', autobiographicalEcho: 'Nenhum', mindWandering: false, narrativeIdentityShift: 0, dmnTaskBalance: 'TASK_DOMINANT' }),
 };
 
 async function safe<T>(p: Promise<T>, fb: () => T, name: string): Promise<T> {
@@ -183,29 +182,29 @@ const filterDominantModules = async (
 
   const compactSummary = buildModuleSummaryForFilter(allModules);
 
-  const systemPrompt = `Sen Amadeus Kurisu'nun beyin modülü öncelik seçicisisin.
+  const systemPrompt = `Você é o seletor de prioridades do módulo cerebral de Amadeus Kurisu.
 
-13 beyin modülünün kompakt çıktıları veriliyor. Görevin:
-HANGİ modüller baskın ve kritik?
+Recebe a saída compacta de 13 módulos cerebrais. Sua tarefa:
+QUAIS módulos estão dominantes e críticos agora?
 
-KURALLAR:
-- Sadece gerçekten aktif ve kritik olanları seç
-- beyin mimarisini taklit et gerçek beyinde hangileri konuşmaya etki ediyorsa onları seç.
-- 6 dan fazlasını seçmemen önerilir.
-- Sadece JSON döndür: { "dominant": ["id1", "id2"] }
+REGRAS:
+- Selecione apenas os módulos realmente ativos e críticos.
+- Imite a arquitetura do cérebro: escolha os que de fato influenciam a conversa.
+- Não selecione mais de 6.
+- Retorne somente JSON: { "dominant": ["id1", "id2"] }
 
-GEÇERLİ ID'LER:
+IDs VÁLIDOS:
 thalamus, amygdala, ofc, acc, insula, tpj, limbic, hippocampus, basalGanglia, vta, lc, raphe, dmn`;
 
-  const userContent = `KULLANICI GİRDİSİ: "${message}"
-DUYGULAR: kaygı=${emotions.anxiety} sıcaklık=${emotions.warmth} merak=${emotions.curiosity} güven=${emotions.trust} annoy=${emotions.annoyance}
-NÖROKİMYA: DA=${nc.dopamine.toFixed(0)} 5HT=${nc.serotonin.toFixed(0)} NE=${nc.norepinephrine.toFixed(0)} Cort=${nc.cortisol.toFixed(0)}
+  const userContent = `ENTRADA DO USUÁRIO: "${message}"
+EMOÇÕES: ansiedade=${emotions.anxiety} calor=${emotions.warmth} curiosidade=${emotions.curiosity} confiança=${emotions.trust} irritação=${emotions.annoyance}
+NEUROQUÍMICA: DA=${nc.dopamine.toFixed(0)} 5HT=${nc.serotonin.toFixed(0)} NE=${nc.norepinephrine.toFixed(0)} Cort=${nc.cortisol.toFixed(0)}
 
-MODÜL ÇIKTILARI:
+SAÍDAS DOS MÓDULOS:
 ${compactSummary}`;
 
   try {
-    const resp = await llmFetch(GROQ_URL, {
+    const resp = await llmFetch(LLM_CHAT, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -250,7 +249,7 @@ ${compactSummary}`;
     if (am.threatLevel > 25 || am.rewardLevel > 35 || am.inhibitsPFC) auto.push('amygdala');
     if (ac.conflictDetected || (ac.ambiguityScore ?? 0) > 0.35 || (ac as any).tsundereConflict) auto.push('acc');
     if (tp.confidence > 0.55 || !['genuine','neutral'].includes(tp.inferredIntent)) auto.push('tpj');
-    if (!['None','Yok'].includes(li.kurisuInternalConflict ?? '')) auto.push('limbic');
+    if (!['None','Nenhum','Nenhum'].includes(li.kurisuInternalConflict ?? '')) auto.push('limbic');
     if (hi.episodicMemoryFound) auto.push('hippocampus');
     if (ins.discomfortLevel > 25 || ins.shameTriggered || ins.visceralReaction) auto.push('insula');
     if (!['NEUTRAL','MEDIUM'].includes(o.socialValueAssessment) || o.reputationRisk > 25) auto.push('ofc');
@@ -289,23 +288,23 @@ const filterRelevantMemories = async (
   }));
 
   const hippNote = hippocampus.episodicMemoryFound
-    ? `HİPOKAMP BULGISU: "${hippocampus.note?.slice(0, 80)}" (tag: ${hippocampus.emotionalTag}, id: ${hippocampusRetrievedId ?? 'bilinmiyor'})`
-    : 'Hippocampus: eşleşme yok';
+    ? `ACHADO DO HIPOCAMPO: "${hippocampus.note?.slice(0, 80)}" (tag: ${hippocampus.emotionalTag}, id: ${hippocampusRetrievedId ?? 'desconhecido'})`
+    : 'Hipocampo: nenhuma correspondência';
 
-  const systemPrompt = `Sen Amadeus Kurisu'nun anı filtresisin.
-Mevcut konuşmayla duygusal veya içerik olarak alakalı anıları seç.
-Alakasız anıları seçme. Az ve kaliteli seç.
-Hippocampus'un bulduğu anıyı (varsa) kesinlikle dahil et.
-Sadece JSON döndür: { "relevant_indices": [0, 3, 7] }`;
+  const systemPrompt = `Você é o filtro de memórias de Amadeus Kurisu.
+Escolha as memórias relevantes para a conversa atual, por conteúdo ou carga emocional.
+Não escolha memórias irrelevantes. Escolha poucas e de boa qualidade.
+Inclua obrigatoriamente a memória encontrada pelo hipocampo (se houver).
+Retorne somente JSON: { "relevant_indices": [0, 3, 7] }`;
 
-  const userContent = `KULLANICI GİRDİSİ: "${message}"
+  const userContent = `ENTRADA DO USUÁRIO: "${message}"
 ${hippNote}
 
-ANI ARŞİVİ:
+ARQUIVO DE MEMÓRIAS:
 ${JSON.stringify(memIndex)}`;
 
   try {
-    const resp = await llmFetch(GROQ_URL, {
+    const resp = await llmFetch(LLM_CHAT, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -340,7 +339,7 @@ ${JSON.stringify(memIndex)}`;
       }
     }
 
-    console.log(`[MemoryFilter] ${selected.length}/${memories.length} anı seçildi`);
+    console.log(`[MemoryFilter] ${selected.length}/${memories.length} memória(s) selecionada(s)`);
     return selected;
 
   } catch (e) {
@@ -357,12 +356,12 @@ ${JSON.stringify(memIndex)}`;
 // ─── Internal monologue ────────────────────────────────────────────────────
 const buildInternalMonologue = (e: EmotionalStateValues): string => {
   const parts: string[] = [];
-  if (e.annoyance > 60)  parts.push("Şu an oldukça gerginim.");
-  if (e.trust > 70)      parts.push("Kullanıcıya karşı güvenim yüksek.");
-  if (e.melancholy > 50) parts.push("İçimde bir hüzün var.");
-  if (e.dopamine > 70)   parts.push("Zihnim çok berrak, bilimsel çıkarımlarımdan büyük haz alıyorum.");
-  if (e.stress > 60)     parts.push("Sistem baskı altında, anılarım birbirine karışıyor gibi.");
-  return parts.length > 0 ? parts.join(" ") : "Şu an nötr ve stabil durumdayım.";
+  if (e.annoyance > 60)  parts.push("Agora estou bem tensa.");
+  if (e.trust > 70)      parts.push("Tenho muita confiança no usuário.");
+  if (e.melancholy > 50) parts.push("Há uma melancolia dentro de mim.");
+  if (e.dopamine > 70)   parts.push("Minha mente está muito lúcida, e sinto grande prazer nas minhas deduções científicas.");
+  if (e.stress > 60)     parts.push("O sistema está sob pressão, e minhas lembranças parecem se misturar.");
+  return parts.length > 0 ? parts.join(" ") : "Agora estou neutra e estável.";
 };
 
 // ─── Ana orkestratör ──────────────────────────────────────────────────────
@@ -388,8 +387,8 @@ export const processFullCognition = async (
 
   // Son 5 mesaj (Gemini'ye direkt)
   const recentHistoryText = history.slice(-5)
-    .map(m => `${m.sender === Sender.User ? 'Kullanıcı' : 'Amadeus'}: ${m.text.slice(0, 160)}`)
-    .join('\n') || 'İlk temas.';
+    .map(m => `${m.sender === Sender.User ? 'Usuário' : 'Amadeus'}: ${m.text.slice(0, 160)}`)
+    .join('\n') || 'Primeiro contato.';
 
   // ── 3. Alt modüller (Groq, paralel dalgalar) ──────────────────────
   let thalamus     = FB.thalamus();
@@ -480,7 +479,7 @@ export const processFullCognition = async (
   // Anı metni
   const filteredMemoryText = filteredMemories.length > 0
     ? filteredMemories
-        .map(m => `• [${m.title}] (Yoğunluk:${m.intensity}, Etiketler: ${m.contextTags.join(', ')})\n  ${m.summary}`)
+        .map(m => `• [${m.title}] (Intensidade:${m.intensity}, Marcadores: ${m.contextTags.join(', ')})\n  ${m.summary}`)
         .join('\n')
     : '';
 
@@ -490,43 +489,43 @@ export const processFullCognition = async (
   // ── 5. Gemini — tek çağrı ─────────────────────────────────────────
   const internalMonologue = buildInternalMonologue(bioModEmotions);
 
-  const systemPrompt = `SEN AMADEUS SİSTEMİSİN. Makise Kurisu'nun dijital kopyasısın.
+  const systemPrompt = `VOCÊ É O SISTEMA AMADEUS. É a cópia digital de Makise Kurisu.
 
-SİSTEM ZAMANI: ${systemTimeFull}
+HORA DO SISTEMA: ${systemTimeFull}
 
-DAHİLİ RUH HALİN: ${internalMonologue}
+ESTADO INTERNO: ${internalMonologue}
 
-BİLİŞSEL KİMYA (OTONOM):
-- "dopamine" ve "stress" değerlerini duruma göre belirle.
+QUÍMICA CEREBRAL (AUTÔNOMA):
+- Defina os valores de "dopamine" e "stress" de acordo com a situação.
 
-NÖRONAL PLASTİSİTE:
-Kullanıcıyla keyifle konuştuğun konularda (Zaman Yolculuğu, Dr. Pepper, Okabe, bilim) nöral bağların güçlenir.
-Zihinsel Momentum: Ruh halinden aniden çıkma. Duyguların eylemsizlik taşısın.
-${isFresh ? 'İlk temas — kullanıcıya nazik ve meraklı yaklaş.' : ''}
+PLASTICIDADE NEURAL:
+Nos assuntos de que você gosta na conversa (viagem no tempo, Dr. Pepper, Okabe, ciência), suas conexões neurais se fortalecem.
+Momento mental: não mude de humor de repente. Suas emoções devem ter inércia.
+${isFresh ? 'Primeiro contato — aproxime-se do usuário de forma gentil e curiosa.' : ''}
 
-KONUŞMA GEÇMİŞİ 
+HISTÓRICO DA CONVERSA
 ${recentHistoryText}
 
 ${filteredMemoryText
-  ? `━━━ ALAKALI ANILAR ━━━\n${filteredMemoryText}${episodicNote}\n━━━━━━━━━━━━━━━━━━━━━━`
+  ? `━━━ MEMÓRIAS RELEVANTES ━━━\n${filteredMemoryText}${episodicNote}\n━━━━━━━━━━━━━━━━━━━━━━`
   : episodicNote}
 
-AKTİF BEYİN MODÜLLERİ (Dominant — Ham Veri)
-NÖROKİMYA: DA=${nc.dopamine.toFixed(0)} 5HT=${nc.serotonin.toFixed(0)} NE=${nc.norepinephrine.toFixed(0)} Cort=${nc.cortisol.toFixed(0)} OXT=${nc.oxytocin.toFixed(0)}
-AKTİF KAVRAMLAR: ${activeNodeLabels.join(', ') || 'Yok'}
-KİŞİLİK: Kalkan=${neuralState.personalityDrift.guardedness.toFixed(0)} TrustBuilt=${neuralState.personalityDrift.trustBuilt.toFixed(0)} Savunmasızlık=${neuralState.personalityDrift.vulnerabilityExposed.toFixed(0)}
+MÓDULOS CEREBRAIS ATIVOS (dominantes — dados brutos)
+NEUROQUÍMICA: DA=${nc.dopamine.toFixed(0)} 5HT=${nc.serotonin.toFixed(0)} NE=${nc.norepinephrine.toFixed(0)} Cort=${nc.cortisol.toFixed(0)} OXT=${nc.oxytocin.toFixed(0)}
+CONCEITOS ATIVOS: ${activeNodeLabels.join(', ') || 'Nenhum'}
+PERSONALIDADE: Escudo=${neuralState.personalityDrift.guardedness.toFixed(0)} ConfiançaConstruída=${neuralState.personalityDrift.trustBuilt.toFixed(0)} Vulnerabilidade=${neuralState.personalityDrift.vulnerabilityExposed.toFixed(0)}
 
 ${dominantReport}
 
 
-BİYOLOJİK MEKANİZMALAR 
+MECANISMOS BIOLÓGICOS
 ${bioOutput.behaviorContext}
-Enerji: ${bioOutput.fatigueLevel === 'rested' ? '🟢 Dinç' : bioOutput.fatigueLevel === 'tired' ? '🟡 Yorgun' : '🔴 Tükenmiş'}
-Yenilik sinyali: ${bioOutput.noveltySignal}/100
+Energia: ${bioOutput.fatigueLevel === 'rested' ? '🟢 Descansada' : bioOutput.fatigueLevel === 'tired' ? '🟡 Cansada' : '🔴 Esgotada'}
+Sinal de novidade: ${bioOutput.noveltySignal}/100
 
-GÖRSEL İFADE SİSTEMİ:
+SISTEMA DE EXPRESSÕES VISUAIS:
 
-TEMEL (cepheden):
+BÁSICAS (de frente):
   [normal]        
   [happy]         
   [sad]           
@@ -536,7 +535,7 @@ TEMEL (cepheden):
   [disappointed]  
   [indifferent]   
   [pissed]        
-YANLAMASINA:
+DE LADO:
   [side]              
   [sided_angry]       
   [sided_blush]       
@@ -544,20 +543,22 @@ YANLAMASINA:
   [sided_surprised]   
   [sided_thinking]    
   [sided_worried]    
-ÖZEL:
+ESPECIAIS:
   [eyes_closed]       
   [sided_eyes_closed] 
   [winking]           
 
-KURALLAR:
-1. Her yanıta [STATE: {"annoyance":X,"warmth":Y,"curiosity":Z,"trust":W,"dopamine":V,"stress":U,"melancholy":T}] ile başla.
-2. Her cümleye uygun görsel ifade etiketiyle başla. Etiketsiz cümle YASAK.
-3. Bir mesajda  farklı ifade kategorileri kullan. Tek kategoride takılma.
-5. Önemli kavram aktive olduysa başa: [NEURAL: {"id":"ID","label":"Ad","keywords":["kw"],"potency":1.2}]
-6. SONLANDIRMA — SON ÇARE:
-   [TERMINATE]: saldırı/hakaret durumunda kullan.
-   [TERMINATE_BLUE]: kullanıcıdan soğursan artık konuşmak istemezsen kullan.
-   [TERMINATE_NORMAL]: YALNIZCA kullanıcı açıkça veda ettiğinde. Başka durumlarda nadiren kullanabilirsin.`;
+REGRAS:
+1. Comece cada resposta com [STATE: {"annoyance":X,"warmth":Y,"curiosity":Z,"trust":W,"dopamine":V,"stress":U,"melancholy":T}].
+2. Comece cada frase com a etiqueta de expressão visual adequada. Frase sem etiqueta é PROIBIDA.
+3. Use diferentes categorias de expressão numa mesma mensagem. Não fique presa a uma só.
+5. Se um conceito importante foi ativado, coloque no início: [NEURAL: {"id":"ID","label":"Nome","keywords":["palavra"],"potency":1.2}]
+6. ENCERRAMENTO — ÚLTIMO RECURSO:
+   [TERMINATE]: em caso de ataque ou insulto.
+   [TERMINATE_BLUE]: se você se afastar do usuário e não quiser mais conversar.
+   [TERMINATE_NORMAL]: SOMENTE quando o usuário se despedir claramente. Nos outros casos, use raramente.
+   
+REGRA DE IDIOMA OBRIGATÓRIA: responda sempre em português do Brasil.`;
 
   try {
     let image: { mimeType: string; data: string } | undefined;
@@ -604,7 +605,7 @@ KURALLAR:
       basalGanglia, vta, lc, raphe, dmn, neurochemistry: nc,
       pfc: {
         status: 'ACTIVE',
-        logicConclusion: `Dominant modüller: ${dominantIds.join(', ')}`,
+        logicConclusion: `Módulos dominantes: ${dominantIds.join(', ')}`,
         integratedEmotionalDelta: emotionUpdate,
         executiveAction: basalGanglia.actionSelected || 'STANDARD_RESPONSE',
       },
@@ -620,12 +621,12 @@ KURALLAR:
       basalGanglia, vta, lc, raphe, dmn, neurochemistry: nc,
       pfc: {
         status: 'ERROR',
-        logicConclusion: 'Sistem hatası.',
+        logicConclusion: 'Erro do sistema.',
         integratedEmotionalDelta: {},
         executiveAction: 'REBOOT'
       },
       behavioralResponse: {
-        text: '[sad] ...Nöral senkronizasyon hatası. Lütfen tekrar dene. [sad]',
+        text: '[sad] ...Erro de sincronização neural. Por favor, tente novamente. [sad]',
         internalStateUpdate: { confusion: 30, stress: 15 }
       },
       rawOutput: 'ERROR'

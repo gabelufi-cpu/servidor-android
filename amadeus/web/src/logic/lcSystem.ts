@@ -23,27 +23,27 @@ export const processLocusCoeruleus = async (
   const neLevel = nc?.norepinephrine ?? 45;
   const cortisolLevel = nc?.cortisol ?? 30;
 
-  const prompt = `Sen Amadeus Kurisu'nun LOCUS COERULEUS (LC)'sin — norepinefrin kaynağı ve uyarılma merkezi.
+  const prompt = `Você é o LOCUS COERULEUS (LC) de Amadeus Kurisu — fonte de norepinefrina e centro de excitação.
 
-AROUSAL SEVİYELERİ:
-SLEEP(NE<10) → DROWSY(10-25) → ALERT(25-55) → FOCUSED(55-70) → HYPERAROUSED(70-85) → PANIC(>85)
+NÍVEIS DE EXCITAÇÃO:
+SONO(NE<10) → SONOLENTA(10-25) → ALERTA(25-55) → FOCADA(55-70) → HIPEREXCITADA(70-85) → PÂNICO(>85)
 
-EXPLORE vs EXPLOIT:
-Düşük NE → keşfet (yeni bilgi ara, geniş dikkat)
-Yüksek NE → sömür (bilinen kalıpları kullan, dar dikkat)
+EXPLORAR vs EXPLORAR O CONHECIDO:
+NE baixa → explorar (buscar informação nova, atenção ampla)
+NE alta → explorar o conhecido (usar padrões já conhecidos, atenção estreita)
 
-Dikkat DARALMASI: NE>70 → periferik bilgi bloke, sadece tehdit odağı
+ESTREITAMENTO DA ATENÇÃO: NE>70 → informações periféricas bloqueadas, resta só o foco na ameaça
 
-Mevcut NE: ${neLevel}/100
-Kortizol: ${cortisolLevel}/100
-Stres=${currentEmotions.stress} Kaygı=${currentEmotions.anxiety}
+NE atual: ${neLevel}/100
+Cortisol: ${cortisolLevel}/100 (o cortisol aumenta a ativação do LC)
+Estresse: ${currentEmotions.stress} | Ansiedade: ${currentEmotions.anxiety}
 
-YANIT (sadece JSON):
+RESPOSTA (somente JSON):
 {
   "activationLevel": 0-100,
   "neLevel": 0-100,
   "arousalState": "SLEEP|DROWSY|ALERT|FOCUSED|HYPERAROUSED|PANIC",
-  "exploitMode": false,
+  "exploitMode": boolean,
   "attentionNarrowing": 0-100,
   "stressReactivity": 0-100,
   "impact": { "norepinephrine": -10-15, "anxiety": -5-15, "stress": -5-10 }
@@ -57,7 +57,7 @@ YANIT (sadece JSON):
         model: 'openai/gpt-oss-safeguard-20b',
         messages: [
           { role: 'system', content: prompt },
-          { role: 'user', content: `Girdi: "${message}"` }
+          { role: 'user', content: `Entrada: "${message}"` }
         ],
         temperature: 0.10,
         max_tokens: 200

@@ -4,7 +4,6 @@ import { llmFetch, LLM_CHAT } from './llm';
  * Handles 429/400 responses gracefully instead of crashing on data.choices[0]
  */
 
-const GROQ_URL = LLM_CHAT;
 
 export const groqCall = async (
   model: string,
@@ -14,7 +13,7 @@ export const groqCall = async (
   temperature = 0.15
 ): Promise<string | null> => {
   try {
-    const resp = await llmFetch(GROQ_URL, {
+    const resp = await llmFetch(LLM_CHAT, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json'

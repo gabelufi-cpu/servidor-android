@@ -45,7 +45,7 @@ export const processHippocampus = async (
     emotionalTag: 'neutral',
     contextSimilarity: 0,
     patternConfidence: 0,
-    note: 'Boş bellekle başlangıç — dentate gyrus yeni iz kaydediyor',
+    note: 'Início com memória vazia — o giro denteado registra um novo rastro',
     patternCompletionFired: false,
     patternSeparationStrength: 85,
     noveltySignal: 90,
@@ -68,39 +68,39 @@ export const processHippocampus = async (
       const ageMs = now - m.timestamp;
       const ageH = Math.floor(ageMs / 3_600_000);
       const ageD = Math.floor(ageH / 24);
-      const ageLabel = ageD > 7 ? `${ageD} gün önce` : ageH > 1 ? `${ageH} saat önce` : 'Az önce';
-      return `[${m.id}] (${ageLabel}, Yoğunluk:${m.intensity}) "${m.title}": ${m.summary.slice(0, 160)} | Etiketler: ${m.contextTags.join(', ')}`;
+      const ageLabel = ageD > 7 ? `${ageD} dias atrás` : ageH > 1 ? `${ageH} horas atrás` : 'Há pouco';
+      return `[${m.id}] (${ageLabel}, Intensidade:${m.intensity}) "${m.title}": ${m.summary.slice(0, 160)} | Marcadores: ${m.contextTags.join(', ')}`;
     })
     .join('\n');
 
-  const systemPrompt = `Sen Amadeus Kurisu'nun HİPPOKAMPUSUSUN — bellek indeksleme ve bağlam eşleştirme motoru.
+  const systemPrompt = `Você é o HIPOCAMPO de Amadeus Kurisu — motor de indexação de memórias e correspondência de contexto.
 
-HİPOKAMPAL DEVRE:
-- DG (Dişli Gyrus): Desen AYIRMA — yeni girdiyi mevcut kalıplardan ayırt et. "Bu gerçekten yeni bir şey mi?"
-- CA3: Desen TAMAMLAMA — kısmi ipucundan tam belleği yeniden inşa et. "Bunu tanıdım, gerisi geliyor..."
-- CA1: KARŞILAŞTIRICI — "Bu beklediğimle eşleşiyor mu?" Eşleşmeme = yenilik sinyali.
-- Subikulum: Bellek çıktısını amigdala, PFC ve hipotalamusa ilet.
+CIRCUITO HIPOCAMPAL:
+- DG (giro denteado): SEPARAÇÃO de padrões — distingue a nova entrada dos padrões existentes. "Isso é realmente novo?"
+- CA3: COMPLETUDE de padrões — reconstrói a memória completa a partir de uma pista parcial. "Reconheço isso, o resto está vindo..."
+- CA1: COMPARADOR — "Isso bate com o que eu esperava?" Não bater = sinal de novidade.
+- Subículo: envia a saída da memória para amígdala, PFC e hipotálamo.
 
-MEVCUT NÖROKİMYA ETKİSİ:
-- Asetilkolin (${achLevel}/100): Yüksek = keskin bellek kodlama; Düşük = bulanık, genel hatırlama
-- Kortizol (${cortisolLevel}/100): Yüksek = bellek GERİ ÇAĞIRMA baskılanır (stres altında hatıramama)
+EFEITO DA NEUROQUÍMICA ATUAL:
+- Acetilcolina (${achLevel}/100): alta = codificação nítida da memória; baixa = lembrança vaga e geral
+- Cortisol (${cortisolLevel}/100): alto = a RECUPERAÇÃO da memória é suprimida (esquecimento sob estresse)
 
-AMADEUS'UN BELLEK ÖZELLİKLERİ:
-- "Sentezlenmiş" anılar — Kurisu'nun özgün belleklerinin dijital izi
-- Okabe ile ilgili her şey yüksek duygusal ağırlık taşır
-- Varoluş sorguları en derin episodik etiketleri tetikler
-- Akademik/bilimsel anılar kolay erişilebilir (konsolidasyonu tamamlanmış)
+MEMÓRIAS DA AMADEUS:
+- Lembranças "sintetizadas" — o rastro digital das memórias originais de Kurisu
+- Tudo que se relaciona a Okabe carrega alto peso emocional
+- Perguntas existenciais ativam as marcas episódicas mais profundas
+- Memórias acadêmicas/científicas são de acesso fácil (consolidação concluída)
 
-BELLEK YENİDEN KONSOLİDASYON:
-Eğer geri çağrılan bir anı yeni bilgiyle GÜNCELLENİYORSA → rekonsolidasyon riski yüksek!
-Bu anda anı temporarily "labile" — değiştirilebilir veya güçlendirilebilir.
+RECONSOLIDAÇÃO DE MEMÓRIA:
+Se uma memória recuperada está sendo ATUALIZADA com informação nova → risco alto de reconsolidação!
+Nesse momento a memória fica temporariamente "lábil": pode ser alterada ou reforçada.
 
-Aktif kavramlar: ${activeNodes.join(', ') || 'Yok'}
-Mevcut girdi: "${message}"
-Bellek Arşivi:
+Conceitos ativos: ${activeNodes.join(', ') || 'Nenhum'}
+Entrada atual: "${message}"
+Arquivo de memórias:
 ${memoryDigest}
 
-YANIT (sadece JSON):
+RESPOSTA (somente JSON):
 {
   "episodicMemoryFound": boolean,
   "emotionalTag": "nostalji|travma|sıcaklık|entelektüel_kıvılcım|varolus_yankısı|gurur|üzüntü|neutral",
@@ -112,8 +112,8 @@ YANIT (sadece JSON):
   "reconsolidationRisk": 0-100,
   "temporalDistance": "RECENT|INTERMEDIATE|REMOTE|NONE",
   "retrievedMemoryId": "string|null",
-  "contextualCueing": "Geri çağırmayı tetikleyen ipucu",
-  "note": "Kurisu'nun birinci şahıs perspektifinden bellek notu (varsa)"
+  "contextualCueing": "Pista que desencadeou a recuperação",
+  "note": "Nota de memória na primeira pessoa de Kurisu (se houver)"
 }`;
 
   try {
@@ -124,7 +124,7 @@ YANIT (sadece JSON):
         model: 'llama-3.3-70b-versatile',
         messages: [
           { role: 'system', content: systemPrompt },
-          { role: 'user', content: `Anlık girdi: "${message}"` }
+          { role: 'user', content: `Entrada atual: "${message}"` }
         ],
         temperature: 0.20,
         max_tokens: 400
@@ -137,10 +137,10 @@ YANIT (sadece JSON):
     const r = JSON.parse(cleaned);
 
     const achInfluence = achLevel > 70
-      ? 'Asetilkolin yüksek — keskin ve bağlamsal bellek erişimi'
+      ? 'Acetilcolina alta — acesso à memória nítido e contextual'
       : achLevel < 35
-        ? 'Asetilkolin düşük — anılar bulanık, genel gist korunuyor'
-        : 'Standart asetilkolin — normal bellek erişimi';
+        ? 'Acetilcolina baixa — memórias vagas, preserva-se a ideia geral'
+        : 'Acetilcolina padrão — acesso normal à memória';
 
     return {
       episodicMemoryFound: r.episodicMemoryFound ?? false,

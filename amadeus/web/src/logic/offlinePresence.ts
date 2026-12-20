@@ -197,20 +197,20 @@ export const evaluatePresence = (snapshot: OfflineSnapshot): PresenceDecision =>
     // Çok az geçti, kavgalı kapandı
     willPickUp   = false;
     rejectType   = 'cold';
-    rejectReason = 'Henüz sakinleşmedim.';
+    rejectReason = 'Ainda não me acalmei.';
   } else if (isAngry && minutesElapsed < THRESHOLDS.SHORT_BREAK) {
     willPickUp   = false;
     rejectType   = 'cold';
-    rejectReason = 'Şu an konuşmak istemiyorum.';
+    rejectReason = 'Agora não quero conversar.';
   } else if (isHurt) {
     // Hurt — üzgün, geri çekilmiş
     willPickUp   = Math.random() > 0.5; // %50 ihtimalle açar
     rejectType   = 'hurt';
-    rejectReason = '...Şu an pek konuşma havasında değilim.';
+    rejectReason = '...Não estou muito a fim de conversar agora.';
   } else if (isGuarded && !isWarm && minutesElapsed < THRESHOLDS.SHORT_BREAK) {
     willPickUp   = Math.random() > 0.35; // %65 açar
     rejectType   = 'busy';
-    rejectReason = 'Meşgulüm. Sonra tekrar dene.';
+    rejectReason = 'Estou ocupada. Tente de novo mais tarde.';
   }
 
   // ══════════════════════════════════════════════════════════════════════════

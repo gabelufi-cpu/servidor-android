@@ -17,8 +17,6 @@ import type {
 } from '../types';
 import { llmFetch, LLM_CHAT } from './llm';
 
-const GROQ_URL     = LLM_CHAT;
-const PERSONA_MODEL = 'llama-3.1-8b-instant';
 
 export interface PersonaCompression {
   coreState: string;        // ~50 token: emotional + neurochemical core
@@ -43,11 +41,11 @@ export const compressViaPersonaLayer = async (
 ): Promise<PersonaCompression> => {
   
   const fallback: PersonaCompression = {
-    coreState: `Duygu: merak=${emotions.curiosity} sıcaklık=${emotions.warmth} kaygı=${emotions.anxiety} güven=${emotions.trust}`,
+    coreState: `Emoção: curiosidade=${emotions.curiosity} calor=${emotions.warmth} ansiedade=${emotions.anxiety} confiança=${emotions.trust}`,
     dominantDrive: basalGanglia.actionSelected,
     responseInstinct: limbic.reactionStyle ?? 'neutral',
     internalConflict: acc.internalDissonance,
-    bodySignal: 'Nötr'
+    bodySignal: 'Neutro'
   };
 
 
@@ -63,27 +61,26 @@ export const compressViaPersonaLayer = async (
     `PD:G${personalityDrift.guardedness.toFixed(0)}/T${personalityDrift.trustBuilt.toFixed(0)}/V${personalityDrift.vulnerabilityExposed.toFixed(0)}/I${personalityDrift.intellectualArousal.toFixed(0)}`
   ].join('\n');
 
-  const systemPrompt = `Sen Amadeus Kurisu'nun beyin raporunu sıkıştıran bir ara katmansın.
-Görev: Aşağıdaki ham beyin verilerini 4 kısa cümleye (toplam ~150 kelime) özetle.
-Sadece JSON döndür, başka hiçbir şey yazma.
+  const systemPrompt = `Você é uma camada intermediária que resume o relatório cerebral de Amadeus Kurisu.
+Tarefa: resuma os dados brutos do cérebro abaixo em 4 frases curtas (cerca de 150 palavras no total).
+Retorne somente JSON, sem mais nada.
 
-Format:
+Formato:
 {
-  "coreState": "Duygusal ve nörokimyasal özet (1 cümle)",
-  "dominantDrive": "Şu an ne istiyor / neden kaçınıyor (1 cümle)",
-  "responseInstinct": "Nasıl tepki vermeye eğilimli (1 cümle)",
-  "internalConflict": "İç çatışma varsa ne (1 kısa cümle, yoksa 'Yok')",
-  "bodySignal": "Vücutta ne hissediyor (1 kısa ifade)"
+  "coreState": "Resumo emocional e neuroquímico (1 frase)",
+  "dominantDrive": "O que ela quer agora / por que evita algo (1 frase)",
+  "responseInstinct": "Como tende a reagir (1 frase)",
+  "internalConflict": "Se houver conflito interno, qual (1 frase curta; se não houver, 'Nenhum')",
+  "bodySignal": "O que sente no corpo (1 expressão curta)"
 }`;
 
   try {
-    const resp = await llmFetch(GROQ_URL, {
+    const resp = await llmFetch(LLM_CHAT, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({
-        model: PERSONA_MODEL,
         messages: [
           { role: 'system', content: systemPrompt },
           { role: 'user', content: rawData }
@@ -93,8 +90,7 @@ Format:
       })
     });
 
-    if (!resp.ok) { console.warn(`[Groq] ${resp.status} — personaLayer fallback`); return null as any; }
-    // ok: Persona layer ${resp.status}`);
+    if (!resp.ok) { console.warn(`[Claude] ${resp.status} — personaLayer fallback`); return null as any; }
     const data = await resp.json();
     const raw = data?.choices?.[0]?.message?.content;
     if (!raw) return null as any;

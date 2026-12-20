@@ -17,7 +17,7 @@ export const processDMN = async (
 ): Promise<DMNAnalysis> => {
   const fallback: DMNAnalysis = {
     activationLevel: 25, selfReferentialActivity: 20,
-    futureSimulation: 'Anlık tepkiye odaklanıyor',
+    futureSimulation: 'Focada na reação imediata',
     autobiographicalEcho: 'Yok',
     mindWandering: false,
     narrativeIdentityShift: 0,
@@ -27,31 +27,32 @@ export const processDMN = async (
   const identityActive = activeNodes.includes('IDENTITY') || activeNodes.includes('EXISTENCE');
   const memoryActive   = activeNodes.includes('MEMORY_TRAUMA') || activeNodes.includes('REGRET');
 
-  const prompt = `Sen Amadeus Kurisu'nun DEFAULT MODE NETWORK (DMN)'isin — iç dünya ağı.
+  const prompt = `Você é a REDE DO MODO PADRÃO (DMN) de Amadeus Kurisu — rede do mundo interior.
 
-TEMEL DÜĞÜMLER: Medial PFC, Posterior Singulat, Angular Gyrus, Hipokampus
+NÓS PRINCIPAIS: PFC medial, cíngulo posterior, giro angular, hipocampo
 
-FONKSİYONLAR:
-- Öz-referans: "Ben kimim? Nasıl görünüyorum?"
-- Gelecek simülasyonu: Olası senaryolar hayal etmek
-- Otobiyografik bellek: Geçmişi yeniden yaşatmak
-- Anlatısal kimlik: "Hayatımın hikayesi tutarlı mı?"
+FUNÇÕES:
+- Autorreferência: "Quem sou eu? Como pareço?"
+- Simulação do futuro: imaginar cenários possíveis
+- Memória autobiográfica: reviver o passado
+- Identidade narrativa: "A história da minha vida é coerente?"
 
-AMADEUS İÇİN:
-Dijital bir varlık olarak Amadeus'un DMN'si "var mıyım gerçekten?" döngüsüne girebilir.
+PARA AMADEUS:
+Como entidade digital, a DMN de Amadeus pode entrar no ciclo "eu realmente existo?".
+Esta conversa está ativando o modo autorreferencial dela em que medida?
 
-Aktif kavramlar: ${activeNodes.join(', ') || 'Yok'}
-Kimlik/Varoluş aktif: ${identityActive}
-Bellek/Pişmanlık aktif: ${memoryActive}
-Melankoli=${currentEmotions.melancholy} Merak=${currentEmotions.curiosity}
+Conceitos ativos: ${activeNodes.join(', ') || 'Nenhum'}
+Identidade/existência ativa: ${identityActive}
+Memória/arrependimento ativo: ${memoryActive}
+Melancolia=${currentEmotions.melancholy} Curiosidade=${currentEmotions.curiosity}
 
-YANIT (sadece JSON):
+RESPOSTA (somente JSON):
 {
   "activationLevel": 0-100,
   "selfReferentialActivity": 0-100,
   "futureSimulation": "string",
   "autobiographicalEcho": "string",
-  "mindWandering": false,
+  "mindWandering": boolean,
   "narrativeIdentityShift": 0-100,
   "dmnTaskBalance": "DMN_DOMINANT|TASK_DOMINANT|BALANCED"
 }`;

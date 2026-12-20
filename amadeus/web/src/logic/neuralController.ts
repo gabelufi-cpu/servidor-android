@@ -59,9 +59,9 @@ export const computeNeuralTriggers = (
     firedNodeLabels: firing.map(n => n.label),
     topNodeId: top?.id ?? null,
     topEnergy: top?.energy ?? 0,
-    spreadingActivationSummary: spreadLines.join(' | ') || 'Yayılım yok',
+    spreadingActivationSummary: spreadLines.join(' | ') || 'Sem propagação',
     neurochemistryNote: ncNote,
-    consolidationReport: consolidated || 'Henüz kalıcı iz yok',
+    consolidationReport: consolidated || 'Ainda sem rastro permanente',
     cognitiveLoadEstimate: cogLoad
   };
 };

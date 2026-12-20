@@ -167,7 +167,7 @@ export const updateCognitiveFatigue = (
   ));
 
   // Rest signal detection
-  const restKeywords = ['tamam', 'iyi', 'güzel', 'teşekkür', 'hoşçakal', 'rest', 'break', 'thanks', 'okay'];
+  const restKeywords = ['tamam', 'iyi', 'güzel', 'teşekkür', 'hoşçakal', 'ok', 'obrigad', 'valeu', 'tchau', 'descanso', 'rest', 'break', 'thanks', 'okay'];
   const isRestSignal = restKeywords.some(kw => message.toLowerCase().includes(kw));
 
   return {
@@ -186,9 +186,9 @@ export const getFatigueModifiers = (fatigue: CognitiveFatigue): {
 } => {
   const e = fatigue.mentalEnergy;
   if (e > 70) return { annoyanceBoost: 0,  curiosityPenalty: 0,  responseStyle: 'full',    fatigueNote: '' };
-  if (e > 40) return { annoyanceBoost: 8,  curiosityPenalty: 10, responseStyle: 'terse',   fatigueNote: 'Hafif yorgun — yanıtlar kısalabilir.' };
-  if (e > 20) return { annoyanceBoost: 18, curiosityPenalty: 25, responseStyle: 'terse',   fatigueNote: 'Belirgin yorgunluk — sinirlenme eşiği düşük.' };
-  return       { annoyanceBoost: 30, curiosityPenalty: 40, responseStyle: 'minimal', fatigueNote: '⚠️ Bilişsel tükenme — minimal yanıt, yüksek irritabilite.' };
+  if (e > 40) return { annoyanceBoost: 8,  curiosityPenalty: 10, responseStyle: 'terse',   fatigueNote: 'Levemente cansada — respostas podem ficar curtas.' };
+  if (e > 20) return { annoyanceBoost: 18, curiosityPenalty: 25, responseStyle: 'terse',   fatigueNote: 'Cansaço evidente — limiar de irritação baixo.' };
+  return       { annoyanceBoost: 30, curiosityPenalty: 40, responseStyle: 'minimal', fatigueNote: '⚠️ Esgotamento cognitivo — resposta mínima, irritabilidade alta.' };
 };
 
 // ─── 2. MIRROR NEURON SYSTEM ─────────────────────────────────────────────
@@ -364,27 +364,27 @@ export const getAttachmentModifiers = (
     // More proximity desire — warming up
     mods.warmth = 12;
     mods.trust  = 5;
-    note = 'Bağlanma isteği artıyor — yakınlaşma güdüsü aktif.';
+    note = 'O desejo de vínculo está aumentando — impulso de aproximação ativo.';
   } else if (tension < -20) {
     // More avoidance — pulling back
     mods.annoyance  = 8;
     mods.discomfort = 10;
     mods.anxiety    = 6;
-    note = 'Kaçınma aktif — mesafe koyma dürtüsü baskın.';
+    note = 'Evitação ativa — impulso de manter distância dominante.';
   }
 
   // Low compatibility: defensive
   if (attachment.compatibilityScore < 30) {
     mods.annoyance = (mods.annoyance || 0) + 10;
     mods.trust     = (mods.trust     || 0) - 8;
-    note += ' Uyumluluk düşük — savunmacı mod.';
+    note += ' Compatibilidade baixa — modo defensivo.';
   }
 
   // High compatibility: intellectual excitement
   if (attachment.compatibilityScore > 70) {
     mods.curiosity = (mods.curiosity || 0) + 12;
     mods.dopamine  = (mods.dopamine  || 0) + 8;
-    note += ' Yüksek uyumluluk — entelektüel çekim aktif.';
+    note += ' Alta compatibilidade — atração intelectual ativa.';
   }
 
   return { emotionMods: mods, behaviorNote: note };
@@ -460,11 +460,11 @@ export const evaluateDefenseMechanisms = (
 export const getDefenseBehaviorNote = (defense: DefenseMechanism): string => {
   if (!defense.active) return '';
   const notes: Record<string, string> = {
-    intellectualization: '🧠 Entelektüelleştirme aktif — duyguyu bilimsel dille örter.',
-    reaction_formation:  '⚔️ Tepki oluşumu — önemsediği için sert davranıyor.',
-    rationalization:     '📊 Rasyonalizasyon — duygusal tepkisini mantıkla açıklıyor.',
-    displacement:        '↗️ Yer değiştirme — stresi alakasız hedefe yönlendiriyor.',
-    sublimation:         '✨ Süblimasyon — kaygıyı entelektüel meraqa dönüştürüyor.',
+    intellectualization: '🧠 Intelectualização ativa — disfarça a emoção com linguagem científica.',
+    reaction_formation:  '⚔️ Formação reativa — age com dureza porque se importa.',
+    rationalization:     '📊 Racionalização — explica a reação emocional com lógica.',
+    displacement:        '↗️ Deslocamento — direciona o estresse a um alvo não relacionado.',
+    sublimation:         '✨ Sublimação — transforma a ansiedade em curiosidade intelectual.',
   };
   return notes[defense.type] || '';
 };
@@ -497,8 +497,8 @@ export const updateHabituation = (
     const newHabituation = Math.min(1, recoveredHabituation + 0.15 * existing.count);
     noveltySignal = Math.round((1 - newHabituation) * 100);
 
-    if (newHabituation > 0.7) habituationNote = '💤 Yüksek alışma — bu konu artık daha az ilgi çekici.';
-    else if (newHabituation > 0.4) habituationNote = '〰️ Orta alışma — konu tanıdık geliyor.';
+    if (newHabituation > 0.7) habituationNote = '💤 Habituação alta — este assunto já desperta menos interesse.';
+    else if (newHabituation > 0.4) habituationNote = '〰️ Habituação moderada — o assunto parece familiar.';
 
     const updated = records.map(r =>
       r.topicHash === hash
@@ -509,7 +509,7 @@ export const updateHabituation = (
   } else {
     // New topic — sensitization (amplified attention)
     noveltySignal = 100;
-    habituationNote = '✨ Yeni konu — artırılmış dikkat (sensitizasyon).';
+    habituationNote = '✨ Assunto novo — atenção aumentada (sensibilização).';
     return {
       records: [...records.slice(-20), { topicHash: hash, count: 1, lastSeen: now, habituation: 0 }],
       noveltySignal,
@@ -541,7 +541,7 @@ export const updateHomeostaticDrives = (
   // Autonomy need: long conversations threaten autonomy (she gets resistant)
   if (conversationLength > 20) {
     autonomyNeed = Math.min(100, autonomyNeed + (conversationLength - 20) * 0.3);
-    if (autonomyNeed > 80) notes.push('Özerklik ihtiyacı yüksek — direnç artıyor.');
+    if (autonomyNeed > 80) notes.push('Necessidade de autonomia alta — a resistência aumenta.');
   } else {
     autonomyNeed = Math.max(20, autonomyNeed - 2);
   }
@@ -550,7 +550,7 @@ export const updateHomeostaticDrives = (
   competenceNeed = trustLevel > 60
     ? Math.max(20, competenceNeed - 5)
     : Math.min(100, competenceNeed + 5);
-  if (competenceNeed > 75) notes.push('Yeterlilik ihtiyacı — doğru olmayı çok önemsiyor.');
+  if (competenceNeed > 75) notes.push('Necessidade de competência — dá muito valor a estar certa.');
 
   // Curiosity need: satisfied by novel topics
   if (conversationLength > 5) {
@@ -671,12 +671,12 @@ export const processBiologicalMechanisms = (
     habituationNote,
     ...driveNotes,
     newMirror.suppressionActive
-      ? `Empati bastırılıyor (${newMirror.empathyActivation.toFixed(0)}% aktivasyon, tsundere filtresi açık)`
+      ? `Empatia sendo suprimida (${newMirror.empathyActivation.toFixed(0)}% de ativação, filtro tsundere aberto)`
       : newMirror.empathyActivation > 50
-        ? `Güçlü empati resonansı — kullanıcı ${newMirror.detectedUserMood} hissediyor`
+        ? `Forte ressonância empática — o usuário parece ${newMirror.detectedUserMood}`
         : '',
     newAttachment.bondDepth > 60
-      ? `Derin bağ oluşmuş (${newAttachment.bondDepth.toFixed(0)}/100) — güvenilir kişi`
+      ? `Vínculo profundo formado (${newAttachment.bondDepth.toFixed(0)}/100) — pessoa confiável`
       : '',
   ].filter(Boolean);
 

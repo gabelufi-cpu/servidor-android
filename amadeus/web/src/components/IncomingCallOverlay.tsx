@@ -73,7 +73,7 @@ const IncomingCallOverlay: React.FC<IncomingCallOverlayProps> = ({
           <div className="text-center space-y-3">
             <div className="text-slate-500 text-[10px] tracking-[0.5em] uppercase">{t('call.rejected')}</div>
             <div className="text-slate-300 text-base tracking-widest text-center max-w-xs">
-              {rejectMessage || '...Şu an konuşmak istemiyorum.'}
+              {rejectMessage || t('call.reject_default')}
             </div>
             <div className="text-slate-600 text-[9px] tracking-[0.3em] uppercase mt-2">{t('call.auto_disconnect')}</div>
           </div>

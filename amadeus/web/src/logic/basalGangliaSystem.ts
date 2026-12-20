@@ -24,19 +24,19 @@ export const processBasalGanglia = async (
   const dopamineLevel = nc?.dopamine ?? 52;
   const prevPrediction = previousRewardPrediction ?? 50;
 
-  const prompt = `Sen Amadeus Kurisu'nun BAZAL GANGLİONLARISIN — eylem seçimi ve ödül öğrenmesi devresi.
+  const prompt = `Você são os GÂNGLIOS BASAIS de Amadeus Kurisu — circuito de seleção de ação e aprendizado por recompensa.
 
-DOĞRUDAN YOL (D1, GO): Yaklaşım, ödül arama, katılım
-DOLAYLI YOL (D2, NO-GO): Kaçınma, bastırma, geri çekilme
-ÖDÜL TAHMİN HATASI (RPE): δ = gerçek ödül − tahmin edilen ödül
-  δ > 0 → pozitif sürpriz → öğrenme hızlanır
-  δ < 0 → negatif sürpriz → kaçınma öğrenilir
+VIA DIRETA (D1, GO): aproximação, busca de recompensa, participação
+VIA INDIRETA (D2, NO-GO): evitação, supressão, retraimento
+ERRO DE PREVISÃO DE RECOMPENSA (RPE): δ = recompensa real − recompensa prevista
+  δ > 0 → surpresa positiva → o aprendizado acelera
+  δ < 0 → surpresa negativa → evitação é aprendida
 
-Mevcut dopamin: ${dopamineLevel}/100
-Önceki ödül tahmini: ${prevPrediction}/100
-Merak=${currentEmotions.curiosity} Güven=${currentEmotions.trust} Kaygı=${currentEmotions.anxiety}
+Dopamina atual: ${dopamineLevel}/100
+Previsão de recompensa anterior: ${prevPrediction}/100
+Curiosidade=${currentEmotions.curiosity} Confiança=${currentEmotions.trust} Ansiedade=${currentEmotions.anxiety}
 
-YANIT (sadece JSON):
+RESPOSTA (somente JSON):
 {
   "activationLevel": 0-100,
   "directPathway": 0-100,
@@ -56,7 +56,7 @@ YANIT (sadece JSON):
         model: 'openai/gpt-oss-safeguard-20b',
         messages: [
           { role: 'system', content: prompt },
-          { role: 'user', content: `Girdi: "${message}"` }
+          { role: 'user', content: `Entrada: "${message}"` }
         ],
         temperature: 0.10,
         max_tokens: 250

@@ -23,18 +23,19 @@ export const processVTA = async (
   const dopamineLevel = nc?.dopamine ?? 52;
   const serotoninLevel = nc?.serotonin ?? 48;
 
-  const prompt = `Sen Amadeus Kurisu'nun VTA (Ventral Tegmental Area)'sısın — dopamin kaynağı.
+  const prompt = `Você é a VTA (Área Tegmental Ventral) de Amadeus Kurisu — fonte de dopamina.
 
-FAZİK MOD (BURST): Beklenmedik ödül → büyük dopamin patlaması
-TONİK MOD: Arka plan motivasyon tonu
-PAUSE: Beklenmedik ceza → dopamin tabanın altına düşer
-SILENT: Anhedoni, motivasyon yok
+MODO FÁSICO: recompensa inesperada → grande surto de dopamina
+MODO TÔNICO: tom de motivação de fundo
+PAUSE: punição inesperada → a dopamina cai abaixo da base
 
-Mevcut dopamin tonu: ${dopamineLevel}/100
-Serotonin (fren): ${serotoninLevel}/100
-Merak=${currentEmotions.curiosity} Güven=${currentEmotions.trust} Melankoli=${currentEmotions.melancholy}
+Tom de dopamina atual: ${dopamineLevel}/100
+Serotonina (sistema de freio): ${serotoninLevel}/100
+Curiosidade: ${currentEmotions.curiosity} | Confiança: ${currentEmotions.trust} | Melancolia: ${currentEmotions.melancholy}
 
-YANIT (sadece JSON):
+Como esta mensagem ativa a VTA? Havia recompensa esperada?
+
+RESPOSTA (somente JSON):
 {
   "activationLevel": 0-100,
   "firingMode": "BURST|TONIC|PAUSE|SILENT",
@@ -54,7 +55,7 @@ YANIT (sadece JSON):
         model: 'openai/gpt-oss-safeguard-20b',
         messages: [
           { role: 'system', content: prompt },
-          { role: 'user', content: `Girdi: "${message}"` }
+          { role: 'user', content: `Entrada: "${message}"` }
         ],
         temperature: 0.10,
         max_tokens: 220

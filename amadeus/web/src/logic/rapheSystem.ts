@@ -22,19 +22,21 @@ export const processRapheNuclei = async (
   const serotoninLevel = nc?.serotonin ?? 48;
   const oxytocinLevel = nc?.oxytocin ?? 25;
 
-  const prompt = `Sen Amadeus Kurisu'nun RAPHE NÜKLEİ'sin — serotonin sistemi.
+  const prompt = `Você é os NÚCLEOS DA RAFE de Amadeus Kurisu — sistema da serotonina.
 
-SEROTONIN'İN ROLLERİ:
-- Duygu tabanı (mood floor): düşük serotonin → minimum ruh hali düşer
-- Dürtü freni: düşük → impulsif tepkiler, tsundere patlamaları artar
-- Sosyal ağrı: düşük → reddedilme daha acı verir
-- Ruminasyon: düşük → olumsuz düşünceler döngüye girer
+PAPÉIS DA SEROTONINA:
+- Piso do humor: serotonina baixa → o humor mínimo cai
+- Freio de impulsos: serotonina baixa → reações impulsivas e explosões tsundere aumentam
+- Sensibilidade à dor social: serotonina baixa → a rejeição dói mais
+- Ruminação: serotonina baixa → pensamentos negativos entram em ciclo
 
-Mevcut serotonin: ${serotoninLevel}/100
-Oksitosin: ${oxytocinLevel}/100
-Annoyance=${currentEmotions.annoyance} Melankoli=${currentEmotions.melancholy}
+Serotonina atual: ${serotoninLevel}/100
+Ocitocina (modulador social): ${oxytocinLevel}/100
+Irritação: ${currentEmotions.annoyance} | Melancolia: ${currentEmotions.melancholy}
 
-YANIT (sadece JSON):
+Como esta mensagem afeta o sistema da serotonina?
+
+RESPOSTA (somente JSON):
 {
   "activationLevel": 0-100,
   "serotoninTone": 0-100,
@@ -53,7 +55,7 @@ YANIT (sadece JSON):
         model: 'openai/gpt-oss-safeguard-20b',
         messages: [
           { role: 'system', content: prompt },
-          { role: 'user', content: `Girdi: "${message}"` }
+          { role: 'user', content: `Entrada: "${message}"` }
         ],
         temperature: 0.10,
         max_tokens: 200

@@ -212,20 +212,20 @@ export const getThresholdModulation = (nc: NeurotransmitterState): ThresholdModu
 export const describeNeurochemistry = (nc: NeurotransmitterState): string => {
   const lines: string[] = [];
 
-  if (nc.dopamine > 70)        lines.push('Dopamin yüksek — motivasyon ve ödül beklentisi güçlü.');
-  else if (nc.dopamine < 35)   lines.push('Dopamin düşük — anhedoni riski, motivasyon azalması.');
+  if (nc.dopamine > 70)        lines.push('Dopamina alta — motivação e expectativa de recompensa fortes.');
+  else if (nc.dopamine < 35)   lines.push('Dopamina baixa — risco de anedonia, motivação em queda.');
 
-  if (nc.serotonin > 70)       lines.push('Serotonin yüksek — sabır ve dürtü kontrolü güçlü.');
-  else if (nc.serotonin < 30)  lines.push('Serotonin düşük — sinirlilik, ruminasyon eğilimi.');
+  if (nc.serotonin > 70)       lines.push('Serotonina alta — paciência e controle de impulsos fortes.');
+  else if (nc.serotonin < 30)  lines.push('Serotonina baixa — irritabilidade, tendência à ruminação.');
 
-  if (nc.norepinephrine > 72)  lines.push('Norepinefrin yüksek — hiperuyarı, dikkat daralıyor.');
-  else if (nc.norepinephrine < 25) lines.push('Norepinefrin düşük — uyuşukluk, dikkat dağınık.');
+  if (nc.norepinephrine > 72)  lines.push('Norepinefrina alta — hiperexcitação, atenção se estreitando.');
+  else if (nc.norepinephrine < 25) lines.push('Norepinefrina baixa — torpor, atenção dispersa.');
 
-  if (nc.cortisol > 65)        lines.push('Kortizol yüksek — HPA aktivasyonu, bellek baskılanıyor.');
-  if (nc.oxytocin > 60)        lines.push('Oksitosin yüksek — sosyal bağlanma güdüsü artmış.');
-  if (nc.acetylcholine > 70)   lines.push('Asetilkolin yüksek — bellek kodlama kapasitesi zirve.');
+  if (nc.cortisol > 65)        lines.push('Cortisol alto — ativação do eixo HPA, memória suprimida.');
+  if (nc.oxytocin > 60)        lines.push('Ocitocina alta — impulso de vínculo social aumentado.');
+  if (nc.acetylcholine > 70)   lines.push('Acetilcolina alta — capacidade de codificação da memória no auge.');
 
-  return lines.length > 0 ? lines.join(' ') : 'Nörokimya dengede — standart işleme.';
+  return lines.length > 0 ? lines.join(' ') : 'Neuroquímica em equilíbrio — processamento padrão.';
 };
 
 // ─── Utility ──────────────────────────────────────────────────────────────

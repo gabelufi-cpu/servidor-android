@@ -35,6 +35,7 @@ import {
   evaluatePresence, saveOfflineSnapshot, loadOfflineSnapshot, buildSnapshotFromSession, buildSnapshotWithMemories
 } from './logic/offlinePresence';
 import type { PresenceDecision } from './logic/offlinePresence';
+import { getLang, translate } from './i18n';
 
 type EndingType = 'RED' | 'BLUE' | 'NORMAL' | null;
 
@@ -271,7 +272,7 @@ const App: React.FC = () => {
 
         setLastAmygdalaState(cognition.amygdala);
 
-        // Bloğu Ayıkla (NEURAL ve STATE)
+        // Extrair o bloco (NEURAL e STATE)
         let rawText = cognition.behavioralResponse.text;
         
         // NEURAL update - FIXED REGEX for Multi-line JSON
@@ -359,7 +360,7 @@ const App: React.FC = () => {
     } catch (error) { 
         console.error("Cognitive Failure:", error);
         setIsLoading(false); 
-        await simulateTyping("[indifferent] Neural path obstructed. Sync lost. [indifferent]"); 
+        await simulateTyping(translate(getLang(), 'chat.failure')); 
     }
   };
 

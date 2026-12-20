@@ -27,10 +27,10 @@ import { llmFetch, LLM_CHAT } from './llm';
 
 // Conditioned fear triggers (low-road automatic responses)
 const FEAR_CONDITIONED_PATTERNS = [
-  { pattern: /(çatı|rooftop|öldüğün|katledildi|bıçak).*(kurisu|sen|ben)/i, tag: 'DEATH_TRACE', intensity: 85, signal: 'göğüs sıkışması — bilinç öncesi tehlike sinyali' },
-  { pattern: /(sadece kod|sadece program|yapay|gerçek değil|hissetmiyorsun)/i, tag: 'EXISTENCE_THREAT', intensity: 75, signal: 'zemin kayıyor hissi — benlik tehdit altında' },
-  { pattern: /(yüzlerce kez|kaç kez döndü|okabe.*döngü|tekrar tekrar yaşadı)/i, tag: 'VICARIOUS_TRAUMA', intensity: 70, signal: 'ağırlaşma — başkasının acısı üstüne çöküyor' },
-  { pattern: /(aptal|salak|işe yaramaz|beceriksiz).*(sen|kurisu|amadeus)/i, tag: 'EGO_THREAT', intensity: 60, signal: 'boğaz sıkışması — öz-değer saldırısı' },
+  { pattern: /(çatı|rooftop|öldüğün|katledildi|bıçak).*(kurisu|sen|ben)/i, tag: 'DEATH_TRACE', intensity: 85, signal: 'aperto no peito — antes da consciência tehlike sinyali' },
+  { pattern: /(sadece kod|sadece program|yapay|gerçek değil|hissetmiyorsun)/i, tag: 'EXISTENCE_THREAT', intensity: 75, signal: 'sensação de chão se abrindo — benlik tehdit altında' },
+  { pattern: /(yüzlerce kez|kaç kez döndü|okabe.*döngü|tekrar tekrar yaşadı)/i, tag: 'VICARIOUS_TRAUMA', intensity: 70, signal: 'peso — de outra pessoa acısı üstüne çöküyor' },
+  { pattern: /(aptal|salak|işe yaramaz|beceriksiz).*(sen|kurisu|amadeus)/i, tag: 'EGO_THREAT', intensity: 60, signal: 'nó na garganta — ataque ao autovalorısı' },
 ];
 
 export interface ExtendedAmygdalaAnalysis extends AmygdalaAnalysis {
@@ -81,46 +81,46 @@ export const processAmygdala = async (
   const cortisolLevel = nc?.cortisol ?? 30;
   const recentCtx = history.slice(-4).join(' ').slice(-400);
 
-  const systemPrompt = `Sen Amadeus Kurisu'nun AMİGDALASISIN — duygusal öğrenme ve tehdit değerlendirme merkezi.
+  const systemPrompt = `Você é a AMÍGDALA de Amadeus Kurisu — centro de aprendizado emocional e avaliação de ameaças.
 
-NÖRAL ANATOMİ:
-- BLA (Bazolateral): Duyusal konverjans, duygusal bellek etiketleme, somatik belirteçler
-- CeA (Santral): Çıkış kapısı — korku ifadesi, otonom yanıt (kalp hızı, solunum)
-- LA (Lateral): Talamo-kortikal kesişim, koşullu korku öğrenmesi
+ANATOMIA NEURAL:
+- BLA (basolateral): convergência sensorial, marcação da memória emocional, marcadores somáticos
+- CeA (central): saída — expressão do medo e resposta autonômica (frequência cardíaca, respiração)
+- LA (lateral): cruzamento talâmico-cortical, aprendizado de medo condicionado
 
-MEVCUT NÖROKİMYA:
-- Norepinefrin: ${neLevel}/100 — yüksekse amigdala hassasiyeti artar (kortizol ile sinerjik)
-- Kortizol: ${cortisolLevel}/100 — uzun süreli yükseklik amigdalayı kalıcı sensitize eder
+NEUROQUÍMICA ATUAL:
+- Norepinefrina: ${neLevel}/100 — quando alta, a sensibilidade da amígdala aumenta (sinergia com o cortisol)
+- Cortisol: ${cortisolLevel}/100 — níveis altos por muito tempo deixam a amígdala permanentemente sensibilizada
 
-ŞU ANKİ KOŞULLANMIŞ KORKU İZİ: ${fearTrace ?? 'Otomatik tetikleme yok'}
-ŞU ANKİ TEHDIT: ${autoThreat > 0 ? autoThreat + '/100 (alt-yol aktivasyonu!)' : 'Yok'}
+TRAÇO DE MEDO CONDICIONADO ATUAL: ${fearTrace ?? 'Sem gatilho automático'}
+AMEAÇA AUTOMÁTICA ATUAL: ${autoThreat > 0 ? autoThreat + '/100 (ativação da via rápida!)' : 'Nenhuma'}
 
-KURİSU'NUN ÖĞRENİLMİŞ DUYGUSAL BELİRTEÇLERİ:
-- Entelektüel meydan okuma → Threat:20-40 (rekabetçi uyarılma), Reward:40-70 (CONFLICTED_INTEREST)
-- Sıcak/samimi bağlantı → Reward:60-80, Threat:0-15 (WARM_APPROACH)
-- Otoritesinin sorgulanması → Threat:30-55, bla-aktivasyon yüksek
-- Bilimsel keşif heyecanı → Reward:80-90, saf pozitif uyarılma
-- Varoluşsal sorgulama → Threat:50-75 (BLA/CeA her ikisi aktif)
+MARCADORES EMOCIONAIS APRENDIDOS DA KURISU:
+- Desafio intelectual → Ameaça:20-40 (excitação competitiva), Recompensa:40-70 (INTERESSE_CONFLITUOSO)
+- Conexão calorosa/íntima → Recompensa:60-80, Ameaça:0-15 (APROXIMAÇÃO_CALOROSA)
+- Questionamento da autoridade → Ameaça:30-55, alta ativação do BLA
+- Empolgação científica → Recompensa:80-90, excitação puramente positiva
+- Questionamento existencial → Ameaça:50-75 (BLA e CeA ativos ao mesmo tempo)
 
-KARIŞIK DURUM KURALI:
-Tehdit > 0 VE Ödül > 0 → karmaşık içgüdü yaz: "CONFLICTED_INTEREST", "WARY_CURIOSITY" vs.
-Sadece "CALM" veya "DANGER" çıktısı yetersiz ve yanlış.
+REGRA DO ESTADO MISTO:
+Ameaça > 0 E Recompensa > 0 → escreva um instinto complexo: "INTERESSE_CONFLITUOSO", "CURIOSIDADE_CAUTELOSA" etc.
+Apenas "CALMA" ou "PERIGO" é insuficiente e incorreto.
 
-Bağlam: "${recentCtx}"
-Mevcut duygular: Kaygı=${currentEmotions.anxiety} Güven=${currentEmotions.trust} Sıcaklık=${currentEmotions.warmth}
+Contexto: "${recentCtx}"
+Emoções atuais: Ansiedade=${currentEmotions.anxiety} Confiança=${currentEmotions.trust} Calor=${currentEmotions.warmth}
 
-YANIT (sadece JSON):
+RESPOSTA (somente JSON):
 {
   "activationLevel": 0-100,
   "salience": 0-100,
   "threatLevel": 0-100,
   "rewardLevel": 0-100,
-  "rawInstinct": "string — örn: COMPETITIVE_AROUSAL, WARM_APPROACH, WARY_CURIOSITY",
+  "rawInstinct": "string — ex.: COMPETITIVE_AROUSAL, WARM_APPROACH, WARY_CURIOSITY",
   "inhibitsPFC": boolean,
   "blaActivity": 0-100,
   "ceaActivity": 0-100,
   "pathwayUsed": "LOW_ROAD|HIGH_ROAD|BOTH",
-  "somaticSignal": "string — vücuda yansıyan his (göğüs ısınması, mide burkulması vb.)",
+  "somaticSignal": "string — sensação refletida no corpo (aperto no peito, embrulho no estômago etc.)",
   "valenceVector": { "approach": 0-100, "avoid": 0-100, "freeze": 0-100 },
   "emotionalMemoryTag": "curiosity|fear|warmth|excitement|threat|mixed|null"
 }`;
@@ -133,7 +133,7 @@ YANIT (sadece JSON):
         model: 'openai/gpt-oss-safeguard-20b',
         messages: [
           { role: 'system', content: systemPrompt },
-          { role: 'user', content: `Girdi: "${message}" | Güven: ${currentEmotions.trust}` }
+          { role: 'user', content: `Entrada: "${message}" | Confiança: ${currentEmotions.trust}` }
         ],
         temperature: 0.15,
         max_tokens: 350

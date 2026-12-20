@@ -76,16 +76,16 @@ const MODULE_GROUPS: { section: Section; label: string; modules: Array<{ key: ke
 ];
 
 const BIO_LABELS: Record<string, string> = {
-  mentalEnergy:          '⚡ Zihinsel Enerji',
-  detectedUserMood:      '🪞 Algılanan Kullanıcı Modu',
-  empathyActivation:     '💞 Empati Aktivasyonu',
-  suppressionActive:     '🛡️ Tsundere Bastırma',
-  type:                  '🧠 Savunma Mekanizması',
-  compatibilityScore:    '💡 Uyumluluk',
-  bondDepth:             '🔗 Bağ Derinliği',
-  avoidanceActivated:    '↩️ Kaçınma Aktivasyonu',
-  connectionNeed:        '🤝 Bağlantı İhtiyacı',
-  autonomyNeed:          '🦅 Özerklik İhtiyacı',
+  mentalEnergy:          '⚡ Energia mental',
+  detectedUserMood:      '🪞 Modo do usuário detectado',
+  empathyActivation:     '💞 Ativação da empatia',
+  suppressionActive:     '🛡️ Supressão tsundere',
+  type:                  '🧠 Mecanismo de defesa',
+  compatibilityScore:    '💡 Compatibilidade',
+  bondDepth:             '🔗 Profundidade do vínculo',
+  avoidanceActivated:    '↩️ Ativação da evitação',
+  connectionNeed:        '🤝 Necessidade de conexão',
+  autonomyNeed:          '🦅 Necessidade de autonomia',
 };
 
 const CognitiveLogPanel: React.FC<CognitiveLogPanelProps> = ({ logs, onClose }) => {
@@ -104,7 +104,7 @@ const CognitiveLogPanel: React.FC<CognitiveLogPanelProps> = ({ logs, onClose }) 
         <div className="flex items-center gap-3">
           <div className="w-2 h-2 bg-green-500 rounded-full animate-ping" />
           <h2 className="text-amber-500 font-orbitron tracking-widest uppercase text-xs">
-            Amadeus Neural Monitor // {logs.length} Cycles
+            Monitor Neural Amadeus // {logs.length} ciclos
           </h2>
         </div>
         {/* Section filter */}
@@ -118,7 +118,7 @@ const CognitiveLogPanel: React.FC<CognitiveLogPanelProps> = ({ logs, onClose }) 
           ))}
         </div>
         <button onClick={onClose} className="text-white/30 hover:text-red-500 uppercase font-orbitron transition-colors text-[10px]">
-          ✕ Close
+          ✕ Fechar
         </button>
       </div>
 
@@ -224,9 +224,9 @@ const CognitiveLogPanel: React.FC<CognitiveLogPanelProps> = ({ logs, onClose }) 
                             MIRROR NEURONS
                           </div>
                           <div className="text-white/40 text-[7px]">
-                            <div>Mod: {log.bioOutput.mirror?.detectedUserMood}</div>
-                            <div>Empati: {log.bioOutput.mirror?.empathyActivation?.toFixed(0)}%</div>
-                            <div>Bastırma: {log.bioOutput.mirror?.suppressionActive ? 'AKTİF' : 'Yok'}</div>
+                            <div>Modo: {log.bioOutput.mirror?.detectedUserMood}</div>
+                            <div>Empatia: {log.bioOutput.mirror?.empathyActivation?.toFixed(0)}%</div>
+                            <div>Supressão: {log.bioOutput.mirror?.suppressionActive ? 'ATIVO' : 'Não'}</div>
                           </div>
                         </div>
                         <div className="p-2 rounded border border-pink-900/30 bg-pink-950/15">
@@ -235,10 +235,10 @@ const CognitiveLogPanel: React.FC<CognitiveLogPanelProps> = ({ logs, onClose }) 
                             ATTACHMENT
                           </div>
                           <div className="text-white/40 text-[7px]">
-                            <div>Yakınlık: {log.bioOutput.attachment?.proximityDesire?.toFixed(0)}</div>
-                            <div>Kaçınma: {log.bioOutput.attachment?.avoidanceActivated?.toFixed(0)}</div>
-                            <div>Bağ: {log.bioOutput.attachment?.bondDepth?.toFixed(0)}</div>
-                            <div>Uyum: {log.bioOutput.attachment?.compatibilityScore?.toFixed(0)}</div>
+                            <div>Proximidade: {log.bioOutput.attachment?.proximityDesire?.toFixed(0)}</div>
+                            <div>Evitação: {log.bioOutput.attachment?.avoidanceActivated?.toFixed(0)}</div>
+                            <div>Vínculo: {log.bioOutput.attachment?.bondDepth?.toFixed(0)}</div>
+                            <div>Compatibilidade: {log.bioOutput.attachment?.compatibilityScore?.toFixed(0)}</div>
                           </div>
                         </div>
                         <div className={`p-2 rounded border ${log.bioOutput.defense?.active ? 'border-orange-900/50 bg-orange-950/20' : 'border-zinc-900/30 opacity-40'}`}>
@@ -248,8 +248,8 @@ const CognitiveLogPanel: React.FC<CognitiveLogPanelProps> = ({ logs, onClose }) 
                           </div>
                           <div className="text-white/40 text-[7px]">
                             {log.bioOutput.defense?.active
-                              ? <><div>{log.bioOutput.defense.type}</div><div>Güç: {log.bioOutput.defense.strength?.toFixed(0)}</div></>
-                              : <div className="italic">inactive</div>
+                              ? <><div>{log.bioOutput.defense.type}</div><div>Força: {log.bioOutput.defense.strength?.toFixed(0)}</div></>
+                              : <div className="italic">inativo</div>
                             }
                           </div>
                         </div>
@@ -259,9 +259,9 @@ const CognitiveLogPanel: React.FC<CognitiveLogPanelProps> = ({ logs, onClose }) 
                             DRIVES
                           </div>
                           <div className="text-white/40 text-[7px]">
-                            <div>Bağlantı: {log.bioOutput.drives?.connectionNeed?.toFixed(0)}</div>
-                            <div>Özerklik: {log.bioOutput.drives?.autonomyNeed?.toFixed(0)}</div>
-                            <div>Merak: {log.bioOutput.drives?.curiosityNeed?.toFixed(0)}</div>
+                            <div>Conexão: {log.bioOutput.drives?.connectionNeed?.toFixed(0)}</div>
+                            <div>Autonomia: {log.bioOutput.drives?.autonomyNeed?.toFixed(0)}</div>
+                            <div>Curiosidade: {log.bioOutput.drives?.curiosityNeed?.toFixed(0)}</div>
                           </div>
                         </div>
                       </div>

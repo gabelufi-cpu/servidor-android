@@ -30,11 +30,11 @@ export const synthesizeMemory = async (
     const consolidated = Object.values(neuralState.nodes)
       .filter(n => n.consolidationLevel >= 2).map(n => n.label).join(', ');
     const d = neuralState.personalityDrift;
-    neuralContext = `\nNÖRAL BAĞLAM: Kalıcı izler: ${consolidated || 'Yok'} | Güven: ${d.trustBuilt.toFixed(0)} | Kalkan: ${d.guardedness.toFixed(0)}`;
+    neuralContext = `\nCONTEXTO NEURAL: Rastros permanentes: ${consolidated || 'Nenhum'} | Confiança: ${d.trustBuilt.toFixed(0)} | Escudo: ${d.guardedness.toFixed(0)}`;
   }
 
-  const systemInstruction = `SEN MAKİSE KURİSU'sun — birinci şahıs perspektifinden konuşmayı sentezle.
-Tsundere kişilik, bilimsel bakış, duygusal derinlik. Strict JSON yanıt.${neuralContext}`;
+  const systemInstruction = `VOCÊ É MAKISE KURISU — sintetize a conversa na primeira pessoa.
+Personalidade tsundere, olhar científico, profundidade emocional. Responda somente com JSON válido. Escreva sempre em português do Brasil.${neuralContext}`;
 
 
   try {
@@ -43,7 +43,7 @@ Tsundere kişilik, bilimsel bakış, duygusal derinlik. Strict JSON yanıt.${neu
       body: JSON.stringify({
         messages: [
           { role: 'system', content: systemInstruction },
-          { role: 'user', content: 'Konuşma:\n' + transcript },
+          { role: 'user', content: 'Conversa:\n' + transcript },
         ],
         response_format: { type: 'json_object' },
         temperature: 0.45,

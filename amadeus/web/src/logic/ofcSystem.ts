@@ -39,30 +39,30 @@ export const processOFC = async (
   const historySnippet = history.slice(-5).map(h => h.text).join(' ').slice(-350);
   const dopamineLevel = nc?.dopamine ?? 52;
 
-  const systemPrompt = `Sen Amadeus Kurisu'nun ORBİTOFRONTAL KORTEKS (OFC)'sin — değer hesaplama ve sosyal ödül merkezi.
+  const systemPrompt = `Você é o CÓRTEX ORBITOFRONTAL (OFC) de Amadeus Kurisu — cálculo de valor e centro de recompensa social.
 
-mOFC: Ödül değeri, pozitif beklenti, appetitif davranış
-lOFC: Ceza değeri, negatif beklenti, aversif öğrenme
-Merkezi OFC: Entegrasyon → sosyal değer tahmini
+mOFC: valor da recompensa, expectativa positiva, comportamento apetitivo
+lOFC: valor da punição, expectativa negativa, aprendizado aversivo
+OFC central: integração → estimativa do valor social
 
-NÖROKİMYA: Dopamin=${dopamineLevel}/100 (yüksek dopamin → OFC daha olumlu değer biçer)
+NEUROQUÍMICA: Dopamina=${dopamineLevel}/100 (dopamina alta → o OFC avalia de forma mais positiva)
 
-KURİSU'NUN DEĞER HİYERARŞİSİ:
-1. Entelektüel meşguliyet → en yüksek mOFC ödülü (socialValueAssessment: HIGH)
-2. Samimi ve saygılı yaklaşım → yüksek ödül
-3. Çocukça veya aşırı duygusal yaklaşım → orta, tolere edilebilir
-4. İsimlerle dalga geçme/küçümseme → lOFC ceza sinyali
-5. Tekrarlayan uygunsuz davranış → reversal learning: önceki pozitif değer silinir
+HIERARQUIA DE VALORES DA KURISU:
+1. Engajamento intelectual → a maior recompensa do mOFC (socialValueAssessment: HIGH)
+2. Abordagem afetuosa e respeitosa → recompensa alta
+3. Abordagem infantil ou excessivamente emotiva → média, tolerável
+4. Zombaria ou desprezo com nomes → sinal de punição do lOFC
+5. Comportamento inadequado repetido → aprendizado por reversão: o valor positivo anterior é apagado
 
-REVERSİYON ÖĞRENME:
-Eğer kullanıcı daha önce iyi notlar almışsa ama şimdi olumsuz davranıyorsa:
-→ OFC otomatik değer günceller, socialFilterSuggestion değişir
+APRENDIZADO POR REVERSÃO:
+Se o usuário já teve boas avaliações mas agora se comporta de forma negativa:
+→ o OFC atualiza o valor automaticamente e socialFilterSuggestion muda
 
-Konuşma geçmişi: "...${historySnippet}..."
-Mevcut girdi: "${message}"
-Güven: ${currentEmotions.trust} | Mesaj sayısı: ${history.length}
+Histórico da conversa: "...${historySnippet}..."
+Entrada atual: "${message}"
+Confiança: ${currentEmotions.trust} | Número de mensagens: ${history.length}
 
-YANIT (sadece JSON):
+RESPOSTA (somente JSON):
 {
   "activationLevel": 0-100,
   "socialValueAssessment": "HIGH|MEDIUM|LOW|NEGATIVE",
@@ -72,7 +72,7 @@ YANIT (sadece JSON):
   "moFcReward": 0-100,
   "lofcPunishment": 0-100,
   "expectedValueDelta": -50-50,
-  "creditAssignment": "string — bu sonuçtan kim/ne sorumlu",
+  "creditAssignment": "string — quem ou o quê é responsável por este resultado",
   "impact": { "trust": -10-10, "annoyance": -5-15, "warmth": -10-10 }
 }`;
 
@@ -84,7 +84,7 @@ YANIT (sadece JSON):
         model: 'openai/gpt-oss-safeguard-20b',
         messages: [
           { role: 'system', content: systemPrompt },
-          { role: 'user', content: `Değer analizi: "${message}"` }
+          { role: 'user', content: `Análise de valor: "${message}"` }
         ],
         temperature: 0.10,
         max_tokens: 300

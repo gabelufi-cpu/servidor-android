@@ -11,7 +11,7 @@ const TerminationScreen: React.FC<TerminationScreenProps> = ({ type }) => {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [audioStarted, setAudioStarted] = useState(false);
   
-  // Müzik seçimi
+  // Seleção de música
   const musicSrc = isNormal ? 'sounds/morning-relaxing-144011.mp3' : 'sounds/solitude-dark-ambient-music-354468.mp3';
 
   useEffect(() => {
@@ -20,7 +20,7 @@ const TerminationScreen: React.FC<TerminationScreenProps> = ({ type }) => {
     audio.volume = 0.5;
     audioRef.current = audio;
 
-    // Otomatik oynatmayı dene
+    // Tentar reprodução automática
     const playPromise = audio.play();
     if (playPromise !== undefined) {
       playPromise.then(() => {

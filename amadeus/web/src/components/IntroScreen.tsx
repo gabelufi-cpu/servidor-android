@@ -24,9 +24,9 @@ const IntroScreen: React.FC<IntroScreenProps> = ({ onComplete, onToggleAudio }) 
         setProgress(prev => {
           if (prev >= 100) {
             clearInterval(timer);
-            // Kararmayı başlat
+            // Iniciar o escurecimento
             setIsExiting(true);
-            // Kararma animasyonunun (1000ms) bitmesini bekle ve sonra kaldır
+            // Aguardar o fim da animação de escurecimento (1000ms) e então remover
             setTimeout(onComplete, 1100); 
             return 100;
           }

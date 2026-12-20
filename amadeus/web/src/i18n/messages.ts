@@ -80,6 +80,9 @@ const en = {
   'call.answer': "Answer",
   'call.disconnect': "Disconnect",
   'call.synchronize': "Synchronize",
+  'kurisu.close': "Close profile panel",
+  'call.reject_default': "...I do not want to talk right now.",
+  'chat.failure': "[indifferent] Neural path obstructed. Sync lost. [indifferent]",
 } as const;
 
 export type MessageKey = keyof typeof en;
@@ -164,6 +167,9 @@ const ptBR: Record<MessageKey, string> = {
   'call.answer': "Atender",
   'call.disconnect': "Desligar",
   'call.synchronize': "Sincronizar",
+  'kurisu.close': "Fechar perfil",
+  'call.reject_default': "...Agora não quero conversar.",
+  'chat.failure': "[indifferent] Caminho neural bloqueado. Sincronização perdida. [indifferent]",
 };
 
 export const MESSAGES: Record<Lang, Record<MessageKey, string>> = {

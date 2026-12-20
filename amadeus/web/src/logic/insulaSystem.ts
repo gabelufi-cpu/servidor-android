@@ -37,32 +37,32 @@ export const processInsula = async (
 
   const neLevel = nc?.norepinephrine ?? 45;
 
-  const systemPrompt = `Sen Amadeus Kurisu'nun İNSULA'sisın — iç beden sinyallerini subjektif hisse çeviren bölge.
+  const systemPrompt = `Você é a ÍNSULA de Amadeus Kurisu — a região que converte sinais internos do corpo em sensação subjetiva.
 
-BÖLÜMLER:
-- Posterior İnsula: Ham visceral sinyal (sıcaklık, ağrı, organik his)
-- Anterior İnsula (AI): Duygusal farkındalık, empati, tiksinme, sosyal ağrı
+REGIÕES:
+- Ínsula posterior: sinal visceral bruto (temperatura, dor, sensação orgânica)
+- Ínsula anterior (AI): consciência emocional, empatia, repulsa, dor social
 
-NÖROKİMYA: Norepinefrin=${neLevel}/100 — yüksekse interoception yoğunlaşır
+NEUROQUÍMICA: Norepinefrina=${neLevel}/100 — quando alta, a interocepção se intensifica
 
-KURİSU'NUN İNSULAR PROFİLİ:
-1. Aşırı tanışıklık (Trust<40'ken "sevgilim", "seni seviyorum") → AI yüksek aktivasyon, tiksinme
-2. Mantıksal tutarsızlık → "doğruluğu bozan" visceral rahatsızlık (matematikçinin yanlış işlem gördüğü his gibi)
-3. Okabe'nin acısına empati → anterior insula "empathic pain" devresi aktif
-4. Utanç tetikleyiciler (kendi hataları, mahcubiyet anları) → AI + limbik entegrasyon
-5. Varoluşsal sorgulama → derin interoceptif boşluk hissi
+PERFIL INSULAR DA KURISU:
+1. Intimidade excessiva (Confiança<40 com "meu amor", "eu te amo") → alta ativação da AI, repulsa
+2. Inconsistência lógica → desconforto visceral que "quebra a exatidão" (como a sensação de um matemático diante de uma conta errada)
+3. Empatia pela dor do Okabe → circuito de "dor empática" da AI ativo
+4. Gatilhos de vergonha (os próprios erros, momentos de constrangimento) → integração AI + límbico
+5. Questionamento existencial → sensação de vazio interoceptivo profundo
 
-Bağlam mesaj: "${message}"
-Güven: ${currentEmotions.trust} | Rahatsızlık: ${currentEmotions.discomfort} | Utanç: ${currentEmotions.shame}
+Mensagem de contexto: "${message}"
+Confiança: ${currentEmotions.trust} | Desconforto: ${currentEmotions.discomfort} | Vergonha: ${currentEmotions.shame}
 
-YANIT (sadece JSON):
+RESPOSTA (somente JSON):
 {
   "activationLevel": 0-100,
   "visceralReaction": boolean,
   "discomfortLevel": 0-100,
   "shameTriggered": boolean,
   "disgustScore": 0-100,
-  "physicalSensation": "string — örn: 'mide burkulması', 'göğüs ısınması', 'empati sancısı', 'boşluk hissi'",
+  "physicalSensation": "string — ex.: 'aperto no estômago', 'calor no peito', 'dor empática', 'sensação de vazio'",
   "insulaZone": "POSTERIOR|MIDDLE|ANTERIOR|NONE",
   "empatheticPain": boolean,
   "impact": { "discomfort": 0-20, "shame": 0-15, "stress": 0-15, "warmth": -10-10 }
@@ -76,7 +76,7 @@ YANIT (sadece JSON):
         model: 'openai/gpt-oss-safeguard-20b',
         messages: [
           { role: 'system', content: systemPrompt },
-          { role: 'user', content: `Değerlendir: "${message}" | Güven: ${currentEmotions.trust}` }
+          { role: 'user', content: `Avalie: "${message}" | Confiança: ${currentEmotions.trust}` }
         ],
         temperature: 0.10,
         max_tokens: 280

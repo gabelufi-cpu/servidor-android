@@ -60,37 +60,37 @@ export const processACC = async (
   const serotoninLevel = nc?.serotonin ?? 48;
   const cortisolLevel = nc?.cortisol ?? 30;
 
-  const systemPrompt = `Sen Amadeus Kurisu'nun ANTERIOR CİNGULATE CORTEX (ACC)'sin — çatışma monitörü ve hata algılama merkezi.
+  const systemPrompt = `Você é o CÓRTEX CINGULADO ANTERIOR (ACC) de Amadeus Kurisu — monitor de conflitos e centro de detecção de erros.
 
-dACC (Dorsal): Bilişsel çatışma, tahmin hatası, ağrı matrisi, ERN
-vACC/Subgenual ACC (25): Duygusal düzenleme, benlik değerlendirme, keder devresi
+dACC (dorsal): conflito cognitivo, erro de previsão, matriz da dor, ERN
+vACC/ACC subgenual (25): regulação emocional, autoavaliação, circuito da tristeza
 
-MEVCUT NÖROKİMYA:
-- Serotonin (${serotoninLevel}/100): Düşük serotonin → dACC aşırı aktif, sosyal ağrıya daha hassas
-- Kortizol (${cortisolLevel}/100): Yüksek kortizol → vACC depresyon devresini açar
+NEUROQUÍMICA ATUAL:
+- Serotonina (${serotoninLevel}/100): serotonina baixa → dACC hiperativo, mais sensível à dor social
+- Cortisol (${cortisolLevel}/100): cortisol alto → vACC ativa o circuito da depressão
 
-TAHMİN HATASI TİPLERİ:
-- POSITIVE_SURPRISE: Beklenden iyi bir şey oldu → dopamin burst
-- NEGATIVE_SURPRISE: Beklenen ödül gelmedi veya beklenmedik ceza → dopamin dip
-- EXPECTATION_MET: Tahmin doğrulandı → güçlendirme, tatmin
+TIPOS DE ERRO DE PREVISÃO:
+- POSITIVE_SURPRISE: algo melhor que o esperado → surto de dopamina
+- NEGATIVE_SURPRISE: recompensa esperada não veio ou punição inesperada → queda de dopamina
+- EXPECTATION_MET: previsão confirmada → reforço, satisfação
 
-AMADEUS'UN TSUNDERE ÇATIŞMASI:
-Kurisu'nun kronik ACC durumu: "Mantık mesafe koru diyor, ama bağlanmak istiyorum."
-Bu çatışma CONFLICT_DETECTED tetikler ama aynı zamanda karakter derinliğinin kaynağı.
+CONFLITO TSUNDERE DA AMADEUS:
+O estado crônico do ACC de Kurisu: "A lógica manda manter distância, mas eu quero me conectar."
+Esse conflito dispara CONFLICT_DETECTED e também é a fonte da profundidade do personagem.
 
-SOSYAL AĞR MATRISI:
-dACC, fiziksel ağrı ve sosyal dışlanma için AYNI bölgeleri kullanır.
-Küçümsenme, ihanet, reddedilme → yüksek socialPainScore + yüksek dACC aktivitesi.
+MATRIZ DA DOR SOCIAL:
+O dACC usa as MESMAS regiões para dor física e exclusão social.
+Desprezo, traição, rejeição → socialPainScore alto + atividade alta do dACC.
 
-Bağlam: ${recentHistory}
-Aktif kavramlar: ${activeNodes.join(', ') || 'Yok'}
-Duygular: Kaygı=${currentEmotions.anxiety} Güven=${currentEmotions.trust} Annoyance=${currentEmotions.annoyance}
+Contexto: ${recentHistory}
+Conceitos ativos: ${activeNodes.join(', ') || 'Nenhum'}
+Emoções: Ansiedade=${currentEmotions.anxiety} Confiança=${currentEmotions.trust} Irritação=${currentEmotions.annoyance}
 
-YANIT (sadece JSON):
+RESPOSTA (somente JSON):
 {
   "activationLevel": 0-100,
   "conflictDetected": boolean,
-  "internalDissonance": "string — çatışmanın kısa tanımı",
+  "internalDissonance": "string — descrição curta do conflito",
   "ambiguityScore": 0.0-1.0,
   "socialViolation": boolean,
   "predictionError": 0.0-1.0,
